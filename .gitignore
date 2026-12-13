@@ -1,0 +1,7 @@
+build/
+*.apk
+*.idsig
+*.dex
+.DS_Store
+__pycache__/
+*.pyc

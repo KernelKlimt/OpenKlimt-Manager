@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="xposed_scope">
+        <item>android</item>
+        <item>system</item>
+        <item>com.android.systemui</item>
+        <item>com.android.camera</item>
+        <item>com.android.settings</item>
+        <item>com.oplus.gesture</item>
+        <item>com.coloros.gallery3d</item>
+        <item>com.android.launcher</item>
+        <item>com.coloros.assistantscreen</item>
+        <item>dev.openklimt</item>
+    </string-array>
+</resources>
