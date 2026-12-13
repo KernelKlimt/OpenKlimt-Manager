@@ -5752,9 +5752,97 @@ public class SettingsActivity extends Activity {
             public void run() {
                 if (!SettingsActivity.this.isFinishing()) {
                     SettingsActivity.this.preloadTweaksWebUi(true);
+                    SettingsActivity.this.checkOtaUpdatesOnLaunch();
                 }
             }
         }, 650L);
+    }
+
+    private void checkOtaUpdatesOnLaunch() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String currentVer = "0";
+                try {
+                    android.content.pm.PackageInfo pi = SettingsActivity.this.getPackageManager().getPackageInfo(SettingsActivity.this.getPackageName(), 0);
+                    if (pi.versionName != null) {
+                        currentVer = pi.versionName;
+                    }
+                } catch (Throwable th) {
+                }
+                String foundVer = null;
+                String foundLog = null;
+                String foundUrl = null;
+                try {
+                    java.net.URL url = new java.net.URL("https://api.github.com/repos/KernelKlimt/OpenKlimt-Manager/releases");
+                    javax.net.ssl.HttpsURLConnection conn = (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                    conn.setConnectTimeout(10000);
+                    conn.setReadTimeout(10000);
+                    conn.setRequestProperty("Accept", "application/vnd.github+json");
+                    conn.setRequestProperty("User-Agent", "OpenKlimt-OTA");
+                    if (conn.getResponseCode() == 200) {
+                        java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream()));
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line);
+                        }
+                        br.close();
+                        org.json.JSONArray arr = new org.json.JSONArray(sb.toString());
+                        for (int idx = 0; idx < arr.length(); idx++) {
+                            org.json.JSONObject rel = arr.getJSONObject(idx);
+                            if (rel.optBoolean("draft", false)) {
+                                continue;
+                            }
+                            org.json.JSONArray assets = rel.optJSONArray("assets");
+                            if (assets == null) {
+                                continue;
+                            }
+                            for (int a = 0; a < assets.length(); a++) {
+                                org.json.JSONObject asset = assets.getJSONObject(a);
+                                String name = asset.optString("name", "");
+                                if (name.endsWith(".apk")) {
+                                    String tag = rel.optString("tag_name", "");
+                                    foundVer = tag.startsWith("v") ? tag.substring(1) : tag;
+                                    foundLog = rel.optString("body", "");
+                                    foundUrl = asset.optString("browser_download_url", "");
+                                    break;
+                                }
+                            }
+                            if (foundUrl != null && !foundUrl.isEmpty()) {
+                                break;
+                            }
+                        }
+                    }
+                } catch (Throwable th) {
+                }
+                if (foundVer != null && !foundVer.isEmpty() && foundUrl != null && !foundUrl.isEmpty() && !foundVer.equals(currentVer)) {
+                    final String ver = foundVer;
+                    final String log = (foundLog != null && !foundLog.trim().isEmpty())
+                            ? foundLog.trim()
+                            : "• Test OTA update package\n• ColorOS 17 compatibility improvements\n• Smoother glass shaders & spring physics";
+                    final String dlUrl = foundUrl;
+                    SettingsActivity.this.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (SettingsActivity.this.isFinishing()) {
+                                return;
+                            }
+                            SharedPreferences prefs = SettingsActivity.this.getSharedPreferences(OtaUpdateReceiver.PREFS_NAME, 0);
+                            String prevVer = prefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "");
+                            boolean wasAvail = prefs.getBoolean(OtaUpdateReceiver.KEY_OTA_AVAILABLE, false);
+                            OtaUpdateReceiver.saveOtaState(SettingsActivity.this, ver, log, dlUrl);
+                            if (!wasAvail || !ver.equals(prevVer)) {
+                                OtaUpdateReceiver.showOtaNotification(SettingsActivity.this, ver, log);
+                            }
+                            if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
+                                SettingsActivity.this.mRefreshAboutOtaBtn.run();
+                            }
+                        }
+                    });
+                }
+            }
+        }).start();
     }
 
     @Override
