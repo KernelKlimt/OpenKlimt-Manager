@@ -9909,40 +9909,42 @@ public class SettingsActivity extends Activity {
                 isDownloading[0] = true;
                 primaryBtn.setEnabled(false);
                 primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Downloading..."));
-                btnRow.animate().cancel();
-                btnRow.animate()
-                        .alpha(0.0f)
-                        .scaleX(0.92f)
-                        .scaleY(0.80f)
-                        .setDuration(180L)
-                        .setInterpolator(new android.view.animation.AccelerateInterpolator(1.4f))
-                        .withEndAction(new Runnable() {
-                            @Override
-                            public void run() {
-                                btnRow.setVisibility(8);
-                                btnRow.setAlpha(0.0f);
-                                btnRow.setScaleX(1.0f);
-                                btnRow.setScaleY(1.0f);
-                            }
-                        })
-                        .start();
-                progressSection.animate().cancel();
-                progressSection.setAlpha(0.0f);
-                progressSection.setTranslationY(-SettingsActivity.this.dp(8.0f));
-                progressSection.setVisibility(0);
-                progressSection.animate()
-                        .alpha(1.0f)
-                        .translationY(0.0f)
-                        .setDuration(240L)
-                        .setInterpolator(SettingsActivity.this.getEmphasizedInterpolator())
-                        .start();
-                primaryBtn.animate().cancel();
-                primaryBtn.setTranslationY(-SettingsActivity.this.dp(18.0f));
-                primaryBtn.animate()
-                        .translationY(0.0f)
-                        .setDuration(380L)
-                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.25f))
-                        .start();
+                if (progressSection.getVisibility() != 0) {
+                    btnRow.animate().cancel();
+                    btnRow.animate()
+                            .alpha(0.0f)
+                            .scaleX(0.92f)
+                            .scaleY(0.80f)
+                            .setDuration(180L)
+                            .setInterpolator(new android.view.animation.AccelerateInterpolator(1.4f))
+                            .withEndAction(new Runnable() {
+                                @Override
+                                public void run() {
+                                    btnRow.setVisibility(8);
+                                    btnRow.setAlpha(0.0f);
+                                    btnRow.setScaleX(1.0f);
+                                    btnRow.setScaleY(1.0f);
+                                }
+                            })
+                            .start();
+                    progressSection.animate().cancel();
+                    progressSection.setAlpha(0.0f);
+                    progressSection.setTranslationY(-SettingsActivity.this.dp(8.0f));
+                    progressSection.setVisibility(0);
+                    progressSection.animate()
+                            .alpha(1.0f)
+                            .translationY(0.0f)
+                            .setDuration(240L)
+                            .setInterpolator(SettingsActivity.this.getEmphasizedInterpolator())
+                            .start();
+                    primaryBtn.animate().cancel();
+                    primaryBtn.setTranslationY(-SettingsActivity.this.dp(18.0f));
+                    primaryBtn.animate()
+                            .translationY(0.0f)
+                            .setDuration(380L)
+                            .setInterpolator(new android.view.animation.OvershootInterpolator(1.25f))
+                            .start();
+                }
 
                 final String targetVer = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "4.7.0-test");
                 final String savedUrl = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_URL, "");
