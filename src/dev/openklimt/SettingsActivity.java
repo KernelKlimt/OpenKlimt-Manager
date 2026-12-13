@@ -9910,6 +9910,7 @@ public class SettingsActivity extends Activity {
                 primaryBtn.setEnabled(false);
                 primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Downloading..."));
                 if (progressSection.getVisibility() != 0) {
+                    final int oldTop = primaryBtn.getTop();
                     btnRow.animate().cancel();
                     btnRow.animate()
                             .alpha(0.0f)
@@ -9934,16 +9935,24 @@ public class SettingsActivity extends Activity {
                     progressSection.animate()
                             .alpha(1.0f)
                             .translationY(0.0f)
-                            .setDuration(240L)
+                            .setDuration(260L)
                             .setInterpolator(SettingsActivity.this.getEmphasizedInterpolator())
                             .start();
-                    primaryBtn.animate().cancel();
-                    primaryBtn.setTranslationY(-SettingsActivity.this.dp(18.0f));
-                    primaryBtn.animate()
-                            .translationY(0.0f)
-                            .setDuration(380L)
-                            .setInterpolator(new android.view.animation.OvershootInterpolator(1.25f))
-                            .start();
+                    primaryBtn.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+                        @Override
+                        public boolean onPreDraw() {
+                            primaryBtn.getViewTreeObserver().removeOnPreDrawListener(this);
+                            float deltaY = oldTop - primaryBtn.getTop();
+                            primaryBtn.animate().cancel();
+                            primaryBtn.setTranslationY(deltaY);
+                            primaryBtn.animate()
+                                    .translationY(0.0f)
+                                    .setDuration(420L)
+                                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.20f))
+                                    .start();
+                            return false;
+                        }
+                    });
                 }
 
                 final String targetVer = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "4.7.0-test");
