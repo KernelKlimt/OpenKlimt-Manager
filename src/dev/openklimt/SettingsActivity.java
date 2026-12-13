@@ -9510,6 +9510,7 @@ public class SettingsActivity extends Activity {
         content.addView(btnRow, new LinearLayout.LayoutParams(-1, -2));
 
         final boolean[] isDownloading = {false};
+        final String[] downloadedApkPath = {null};
         final ValueAnimator[] activeAnim = {null};
 
         final Runnable refreshStatus = new Runnable() {
@@ -9518,7 +9519,7 @@ public class SettingsActivity extends Activity {
                 SharedPreferences otaPrefs = SettingsActivity.this.getSharedPreferences(OtaUpdateReceiver.PREFS_NAME, 0);
                 boolean available = otaPrefs.getBoolean(OtaUpdateReceiver.KEY_OTA_AVAILABLE, false);
                 if (available) {
-                    String ver = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "4.6.0-test");
+                    String ver = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "4.7.0-test");
                     String log = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_CHANGELOG, "");
                     badgeView.setText(AppStrings.t(SettingsActivity.this, "Available"));
                     badgeView.setTextColor(Color.parseColor("#4DA3FF"));
@@ -9526,11 +9527,24 @@ public class SettingsActivity extends Activity {
                     badgeBg.setStroke(Math.max(1, SettingsActivity.this.dp(0.75f)), 0x444DA3FF);
                     targetVal.setText("v" + ver);
                     targetVal.setTextColor(Color.parseColor("#4DA3FF"));
-                    metaLine.setText("Build " + installedVerCode + "  •  ~4.2 MB  •  OTA Package  •  Verified");
+                    metaLine.setText("Build " + installedVerCode + "  •  ~3.6 MB  •  OTA Package  •  Verified");
                     statusDetail.setText(log.isEmpty() ? "• Stability and performance improvements\n• ColorOS glass & animation refinements" : log);
-                    primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Download & Install"));
+                    java.io.File pubDl = new java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "OpenKlimt_" + ver + ".apk");
+                    java.io.File appDlDir = SettingsActivity.this.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                    java.io.File appDl = appDlDir != null ? new java.io.File(appDlDir, "OpenKlimt_" + ver + ".apk") : null;
+                    if (pubDl.exists() && pubDl.length() > 10000L) {
+                        downloadedApkPath[0] = pubDl.getAbsolutePath();
+                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Install"));
+                    } else if (appDl != null && appDl.exists() && appDl.length() > 10000L) {
+                        downloadedApkPath[0] = appDl.getAbsolutePath();
+                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Install"));
+                    } else {
+                        downloadedApkPath[0] = null;
+                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Download"));
+                    }
                     clearBtn.setEnabled(true);
                 } else {
+                    downloadedApkPath[0] = null;
                     badgeView.setText(AppStrings.t(SettingsActivity.this, "Up to date"));
                     badgeView.setTextColor(COLOR_TEXT_SECONDARY);
                     badgeBg.setColor(sIsLightTheme ? 0x12000000 : 0x1CFFFFFF);
@@ -9640,6 +9654,50 @@ public class SettingsActivity extends Activity {
                 SettingsActivity.this.playPulseShockwave(ox, oy);
                 SettingsActivity.this.playCsMatchmakingStartSfx();
 
+                if (downloadedApkPath[0] != null) {
+                    final String apkPath = downloadedApkPath[0];
+                    isDownloading[0] = true;
+                    primaryBtn.setEnabled(false);
+                    primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Installing..."));
+                    progressSection.setAlpha(1.0f);
+                    progressSection.setVisibility(0);
+                    progressPct.setText("99%");
+                    progressStatus.setText(AppStrings.t(SettingsActivity.this, "Installing with root..."));
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            int exitCode = -1;
+                            try {
+                                String cmd = "cp '" + apkPath.replace("'", "'\\''") + "' /data/local/tmp/openklimt_ota.apk && pm install -r /data/local/tmp/openklimt_ota.apk && rm -f /data/local/tmp/openklimt_ota.apk";
+                                Process proc = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
+                                exitCode = proc.waitFor();
+                            } catch (Throwable th) {
+                            }
+                            final int finalExit = exitCode;
+                            SettingsActivity.this.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    isDownloading[0] = false;
+                                    primaryBtn.setEnabled(true);
+                                    if (finalExit == 0) {
+                                        progressPct.setText("100%");
+                                        progressStatus.setText(AppStrings.t(SettingsActivity.this, "Installed"));
+                                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Installed"));
+                                        downloadedApkPath[0] = null;
+                                        OtaUpdateReceiver.clearOtaState(SettingsActivity.this);
+                                        Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "OTA installed successfully"), 0).show();
+                                    } else {
+                                        progressStatus.setText("Root install exit " + finalExit);
+                                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Install"));
+                                        Toast.makeText(SettingsActivity.this, "Root install failed (exit " + finalExit + ")", 1).show();
+                                    }
+                                }
+                            });
+                        }
+                    }).start();
+                    return;
+                }
+
                 isDownloading[0] = true;
                 primaryBtn.setEnabled(false);
                 primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Downloading..."));
@@ -9694,7 +9752,7 @@ public class SettingsActivity extends Activity {
                                 while ((n = is.read(buf)) != -1) {
                                     fos.write(buf, 0, n);
                                     readTotal += n;
-                                    final int pct = total > 0 ? Math.min(95, (int) ((readTotal * 95L) / total)) : 50;
+                                    final int pct = total > 0 ? Math.min(100, (int) ((readTotal * 100L) / total)) : 50;
                                     if (pct != lastPct) {
                                         lastPct = pct;
                                         SettingsActivity.this.runOnUiThread(new Runnable() {
@@ -9731,28 +9789,8 @@ public class SettingsActivity extends Activity {
                             SettingsActivity.this.runOnUiThread(new Runnable() {
                                 @Override
                                 public void run() {
-                                    progressPct.setText("98%");
-                                    progressStatus.setText(AppStrings.t(SettingsActivity.this, "Installing with root..."));
-                                    int trackW = progressTrack.getWidth();
-                                    if (trackW > 0) {
-                                        ViewGroup.LayoutParams lp = progressFill.getLayoutParams();
-                                        lp.width = Math.round((trackW * 98) / 100.0f);
-                                        progressFill.setLayoutParams(lp);
-                                    }
-                                }
-                            });
-                            int exitCode = -1;
-                            try {
-                                String cmd = "cp '" + apkPath.replace("'", "'\\''") + "' /data/local/tmp/openklimt_ota.apk && pm install -r /data/local/tmp/openklimt_ota.apk && rm -f /data/local/tmp/openklimt_ota.apk";
-                                Process proc = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
-                                exitCode = proc.waitFor();
-                            } catch (Throwable th) {
-                            }
-                            final int finalExit = exitCode;
-                            SettingsActivity.this.runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
                                     isDownloading[0] = false;
+                                    downloadedApkPath[0] = apkPath;
                                     primaryBtn.setEnabled(true);
                                     progressPct.setText("100%");
                                     int trackW = progressTrack.getWidth();
@@ -9761,16 +9799,9 @@ public class SettingsActivity extends Activity {
                                         lp.width = trackW;
                                         progressFill.setLayoutParams(lp);
                                     }
-                                    if (finalExit == 0) {
-                                        progressStatus.setText(AppStrings.t(SettingsActivity.this, "Installed"));
-                                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Installed"));
-                                        OtaUpdateReceiver.clearOtaState(SettingsActivity.this);
-                                        Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "OTA installed successfully"), 0).show();
-                                    } else {
-                                        progressStatus.setText(AppStrings.t(SettingsActivity.this, "Ready to install"));
-                                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Package Ready"));
-                                        Toast.makeText(SettingsActivity.this, "Downloaded to " + apkPath + " (root install exit " + finalExit + ")", 1).show();
-                                    }
+                                    progressStatus.setText(AppStrings.t(SettingsActivity.this, "Ready to install"));
+                                    primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Install"));
+                                    Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "Downloaded to Download folder"), 0).show();
                                 }
                             });
                         } else {
@@ -9780,7 +9811,7 @@ public class SettingsActivity extends Activity {
                                 public void run() {
                                     isDownloading[0] = false;
                                     primaryBtn.setEnabled(true);
-                                    primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Download & Install"));
+                                    primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Download"));
                                     progressStatus.setText(fail);
                                     Toast.makeText(SettingsActivity.this, "OTA failed: " + fail, 1).show();
                                 }
