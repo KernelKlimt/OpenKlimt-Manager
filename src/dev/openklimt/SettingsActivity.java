@@ -9690,21 +9690,15 @@ public class SettingsActivity extends Activity {
         primaryLp.bottomMargin = dp(10.0f);
         content.addView(primaryBtn, primaryLp);
 
-        // 6. Secondary horizontal button row: Clear + Close
+        // 6. Secondary button row: Close
         LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(0);
         btnRow.setClipChildren(false);
         btnRow.setClipToPadding(false);
 
-        final ColorOsPillButton clearBtn = new ColorOsPillButton(this, AppStrings.t(this, "Clear"), 4, 22.0f);
-        clearBtn.setTextSizeSp(14.5f);
-        LinearLayout.LayoutParams clearLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
-        clearLp.rightMargin = dp(10.0f);
-        btnRow.addView(clearBtn, clearLp);
-
         ColorOsPillButton closeBtn = new ColorOsPillButton(this, AppStrings.t(this, "Close"), 0, 22.0f);
         closeBtn.setTextSizeSp(14.5f);
-        btnRow.addView(closeBtn, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        btnRow.addView(closeBtn, new LinearLayout.LayoutParams(-1, -2));
         content.addView(btnRow, new LinearLayout.LayoutParams(-1, -2));
 
         final boolean[] isDownloading = {false};
@@ -9747,7 +9741,6 @@ public class SettingsActivity extends Activity {
                         downloadedApkPath[0] = null;
                         primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Download"));
                     }
-                    clearBtn.setEnabled(true);
                 } else {
                     downloadedApkPath[0] = null;
                     badgeView.setText(AppStrings.t(SettingsActivity.this, "Up to date"));
@@ -9759,7 +9752,6 @@ public class SettingsActivity extends Activity {
                     metaLine.setText("Build " + installedVerCode + "  •  Channel: Stable  •  No pending updates");
                     statusDetail.setText(AppStrings.t(SettingsActivity.this, "Your OpenKlimt installation is already running the latest build."));
                     primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Check for Updates"));
-                    clearBtn.setEnabled(false);
                 }
             }
         };
@@ -10035,25 +10027,6 @@ public class SettingsActivity extends Activity {
                         }
                     }
                 }).start();
-            }
-        });
-
-        clearBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (activeAnim[0] != null) {
-                    activeAnim[0].cancel();
-                    activeAnim[0] = null;
-                }
-                isDownloading[0] = false;
-                primaryBtn.setEnabled(true);
-                progressSection.setVisibility(8);
-                OtaUpdateReceiver.clearOtaState(SettingsActivity.this);
-                refreshStatus.run();
-                if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
-                    SettingsActivity.this.mRefreshAboutOtaBtn.run();
-                }
-                Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "OTA update cleared"), 0).show();
             }
         });
 
