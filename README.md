@@ -1,5 +1,5 @@
 # OpenKlimt
-A universal module for ColorOS 17, originally created for Xiaomi 15T Pro with ColorOS 17 port by @ZerionX. Made for ROM bug fixes, features, fun, and testing how much Gemini can do.
+A universal module for ColorOS 17, originally created for Xiaomi 15T Pro with ColorOS 17 port by `@ZerionX`. Made for ROM bug fixes, features, fun, and testing how much Gemini can do.
 
 I'm gonna try adding more interesting features soon.
 
