@@ -9728,9 +9728,14 @@ public class SettingsActivity extends Activity {
                     targetVal.setTextColor(Color.parseColor("#4DA3FF"));
                     metaLine.setText("Build " + installedVerCode + "  •  ~3.6 MB  •  OTA Package  •  Verified");
                     statusDetail.setText(log.isEmpty() ? "• Stability and performance improvements\n• ColorOS glass & animation refinements" : log);
-                    java.io.File internalOta = new java.io.File(new java.io.File(SettingsActivity.this.getFilesDir(), "ota"), "OpenKlimt_" + ver + ".apk");
-                    if (internalOta.exists() && internalOta.length() > 10000L) {
-                        downloadedApkPath[0] = internalOta.getAbsolutePath();
+                    java.io.File pubDl = new java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "OpenKlimt_" + ver + ".apk");
+                    java.io.File appDlDir = SettingsActivity.this.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                    java.io.File appDl = appDlDir != null ? new java.io.File(appDlDir, "OpenKlimt_" + ver + ".apk") : null;
+                    if (pubDl.exists() && pubDl.length() > 10000L) {
+                        downloadedApkPath[0] = pubDl.getAbsolutePath();
+                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Install"));
+                    } else if (appDl != null && appDl.exists() && appDl.length() > 10000L) {
+                        downloadedApkPath[0] = appDl.getAbsolutePath();
                         primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Install"));
                     } else {
                         downloadedApkPath[0] = null;
@@ -9959,7 +9964,7 @@ public class SettingsActivity extends Activity {
                         if (dlUrl == null || dlUrl.isEmpty()) {
                             dlUrl = "https://github.com/KernelKlimt/OpenKlimt-Manager/releases/download/v" + targetVer + "/OpenKlimt_" + targetVer + ".apk";
                         }
-                        java.io.File dlDir = new java.io.File(SettingsActivity.this.getFilesDir(), "ota");
+                        java.io.File dlDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
                         if (!dlDir.exists()) {
                             dlDir.mkdirs();
                         }
@@ -9978,7 +9983,18 @@ public class SettingsActivity extends Activity {
                             if (code == 200) {
                                 int total = conn.getContentLength();
                                 java.io.InputStream is = conn.getInputStream();
-                                java.io.FileOutputStream fos = new java.io.FileOutputStream(partFile);
+                                java.io.FileOutputStream fos;
+                                try {
+                                    fos = new java.io.FileOutputStream(partFile);
+                                } catch (Throwable ioErr) {
+                                    java.io.File appDl = SettingsActivity.this.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                                    if (appDl != null && !appDl.exists()) {
+                                        appDl.mkdirs();
+                                    }
+                                    outFile = new java.io.File(appDl, "OpenKlimt_" + targetVer + ".apk");
+                                    partFile = new java.io.File(appDl, "OpenKlimt_" + targetVer + ".apk.part");
+                                    fos = new java.io.FileOutputStream(partFile);
+                                }
                                 byte[] buf = new byte[16384];
                                 long readTotal = 0L;
                                 int lastPct = -1;
