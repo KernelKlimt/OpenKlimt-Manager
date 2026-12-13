@@ -3989,7 +3989,7 @@ public class SettingsActivity extends Activity {
                     boolean z = Math.abs(f) < 0.1f && Math.abs(f2) < 0.1f;
                     for (int i = 0; i < childCount; i++) {
                         View childAt = viewGroup.getChildAt(i);
-                        if (childAt != null && childAt.getVisibility() == 0) {
+                        if (childAt != null && childAt.getVisibility() == 0 && !(childAt instanceof ColorOsPillButton)) {
                             if (z) {
                                 childAt.setTranslationY(0.0f);
                             } else {
@@ -10374,6 +10374,14 @@ public class SettingsActivity extends Activity {
                 // Close: shrink card toward pill first, then glide back to button & bounce out once size <= 0.78
                 if (morphDismissed[0] && spTarget[0] > 0.5f && spVal[1] <= 0.78f) {
                     spTarget[0] = 0.0f;
+                }
+                if (morphDismissed[0] && hasAnchor[0] && anchorView != null && anchorView.isShown() && SettingsActivity.this.mRootContainer != null) {
+                    int[] rLoc = new int[2];
+                    int[] aLoc = new int[2];
+                    SettingsActivity.this.mRootContainer.getLocationInWindow(rLoc);
+                    anchorView.getLocationInWindow(aLoc);
+                    srcRect[0] = aLoc[0] - rLoc[0];
+                    srcRect[1] = aLoc[1] - rLoc[1];
                 }
 
                 float subDt = dt * 0.5f;
