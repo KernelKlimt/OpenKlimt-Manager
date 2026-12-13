@@ -1306,13 +1306,6 @@ public class BetterGlobalSearchHook {
             if (prefs == null || !prefs.getBoolean("enable_better_global_search", false)) {
                 return false;
             }
-            if (prefs.getBoolean(LauncherSettingsHelper.KEY_BETTER_GLOBAL_SEARCH_REBOOT_SAFETY, true)) {
-                String string = prefs.getString(LauncherSettingsHelper.KEY_BETTER_GLOBAL_SEARCH_BOOT_ID, "");
-                String currentBootId = LauncherSettingsHelper.getCurrentBootId();
-                if (string == null || string.isEmpty() || currentBootId.isEmpty() || !string.equals(currentBootId)) {
-                    return false;
-                }
-            }
             return true;
         } catch (Throwable th) {
             return false;

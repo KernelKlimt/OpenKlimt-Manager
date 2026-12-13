@@ -755,7 +755,6 @@ public class SettingsActivity extends Activity {
         }
         arrayList.add(new DockSearchItem(AppStrings.t(this, "Dark folder open background"), strT6, "launcher folder dark background blur toggle " + AppStrings.allTerms("Dark folder open background"), runnable6));
         arrayList.add(new DockSearchItem(AppStrings.t(this, "Better Global Search"), strT6, "launcher global search pill morph liquid glass toggle " + AppStrings.allTerms("Better Global Search"), runnable6));
-        arrayList.add(new DockSearchItem(AppStrings.t(this, "Auto-disable Better Global Search on reboot"), strT6, "launcher global search safety reboot bootloop crash guard toggle " + AppStrings.allTerms("Auto-disable Better Global Search on reboot"), runnable6));
         arrayList.add(new DockSearchItem(AppStrings.t(this, "Disable BG Scanning"), strT7, "tweaks wifi bluetooth background scanning toggle " + AppStrings.allTerms("Disable BG Scanning"), runnable7));
         arrayList.add(new DockSearchItem(AppStrings.t(this, "Force Doze"), strT7, "tweaks battery doze sleep toggle " + AppStrings.allTerms("Force Doze"), runnable7));
         arrayList.add(new DockSearchItem(AppStrings.t(this, "Trim Doze Whitelist"), strT7, "tweaks battery doze whitelist oplus toggle " + AppStrings.allTerms("Trim Doze Whitelist"), runnable7));

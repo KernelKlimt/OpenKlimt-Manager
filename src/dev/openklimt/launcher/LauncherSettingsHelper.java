@@ -77,7 +77,7 @@ public class LauncherSettingsHelper {
     public static void syncBetterGlobalSearchBootSafety(Activity activity, SharedPreferences sharedPreferences) {
         if (sharedPreferences != null) {
             try {
-                boolean z = sharedPreferences.getBoolean(KEY_BETTER_GLOBAL_SEARCH_REBOOT_SAFETY, true);
+                boolean z = false;
                 boolean z2 = sharedPreferences.getBoolean(KEY_ENABLE_BETTER_GLOBAL_SEARCH, false);
                 if (z && z2) {
                     String string = sharedPreferences.getString(KEY_BETTER_GLOBAL_SEARCH_BOOT_ID, "");
@@ -224,7 +224,6 @@ public class LauncherSettingsHelper {
         declaredMethod3.setAccessible(true);
         declaredMethod3.invoke(activity, linearLayout, sharedPreferences, AppStrings.t(activity, "Dark folder open background"), AppStrings.t(activity, "Replaces the bluish wallpaper blur tint when opening folders with a neutral dark tint."), KEY_ENABLE_DARK_FOLDER_BG);
         declaredMethod3.invoke(activity, linearLayout, sharedPreferences, AppStrings.t(activity, "Better Global Search"), AppStrings.t(activity, "Replaces the launcher search pill with a liquid-glass morphing searchbox when pulled up or tapped."), KEY_ENABLE_BETTER_GLOBAL_SEARCH);
-        declaredMethod3.invoke(activity, linearLayout, sharedPreferences, AppStrings.t(activity, "Auto-disable Better Global Search on reboot"), AppStrings.t(activity, "Safety guard: turns off Better Global Search on the next reboot to prevent launcher crash loops."), KEY_BETTER_GLOBAL_SEARCH_REBOOT_SAFETY);
         linearLayout.addView(new View(activity), new LinearLayout.LayoutParams(-1, 0, 1.0f));
         Class<?> cls2 = Class.forName("dev.openklimt.ui.onextbox.ColorOsPillButton", false, classLoader);
         View view = (View) cls2.getConstructor(Context.class, String.class, Integer.TYPE, Float.TYPE).newInstance(activity, AppStrings.t(activity, "Restart Launcher"), 1, Float.valueOf(24.0f));
