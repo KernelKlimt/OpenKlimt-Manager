@@ -9691,10 +9691,10 @@ public class SettingsActivity extends Activity {
         content.addView(primaryBtn, primaryLp);
 
         // 6. Secondary button row: Close
-        LinearLayout btnRow = new LinearLayout(this);
+        final LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(0);
-        btnRow.setClipChildren(false);
-        btnRow.setClipToPadding(false);
+        btnRow.setClipChildren(true);
+        btnRow.setClipToPadding(true);
 
         ColorOsPillButton closeBtn = new ColorOsPillButton(this, AppStrings.t(this, "Close"), 0, 22.0f);
         closeBtn.setTextSizeSp(14.5f);
@@ -9909,9 +9909,41 @@ public class SettingsActivity extends Activity {
                 isDownloading[0] = true;
                 primaryBtn.setEnabled(false);
                 primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Downloading..."));
+                btnRow.animate().cancel();
+                btnRow.animate()
+                        .alpha(0.0f)
+                        .scaleX(0.92f)
+                        .scaleY(0.86f)
+                        .translationY(SettingsActivity.this.dp(10.0f))
+                        .setDuration(210L)
+                        .setInterpolator(new android.view.animation.AccelerateInterpolator(1.3f))
+                        .withEndAction(new Runnable() {
+                            @Override
+                            public void run() {
+                                btnRow.setVisibility(8);
+                                btnRow.setScaleX(1.0f);
+                                btnRow.setScaleY(1.0f);
+                                btnRow.setTranslationY(0.0f);
+                            }
+                        })
+                        .start();
+                progressSection.animate().cancel();
                 progressSection.setAlpha(0.0f);
+                progressSection.setTranslationY(-SettingsActivity.this.dp(10.0f));
                 progressSection.setVisibility(0);
-                progressSection.animate().alpha(1.0f).setDuration(240L).start();
+                progressSection.animate()
+                        .alpha(1.0f)
+                        .translationY(0.0f)
+                        .setDuration(260L)
+                        .setInterpolator(SettingsActivity.this.getEmphasizedInterpolator())
+                        .start();
+                primaryBtn.animate().cancel();
+                primaryBtn.setTranslationY(-SettingsActivity.this.dp(22.0f));
+                primaryBtn.animate()
+                        .translationY(0.0f)
+                        .setDuration(420L)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.45f))
+                        .start();
 
                 final String targetVer = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "4.7.0-test");
                 final String savedUrl = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_URL, "");
@@ -10009,6 +10041,10 @@ public class SettingsActivity extends Activity {
                                     }
                                     progressStatus.setText(AppStrings.t(SettingsActivity.this, "Ready to install"));
                                     primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Install"));
+                                    btnRow.animate().cancel();
+                                    btnRow.setAlpha(0.0f);
+                                    btnRow.setVisibility(0);
+                                    btnRow.animate().alpha(1.0f).setDuration(240L).start();
                                     Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "Downloaded to Download folder"), 0).show();
                                 }
                             });
@@ -10021,6 +10057,10 @@ public class SettingsActivity extends Activity {
                                     primaryBtn.setEnabled(true);
                                     primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Download"));
                                     progressStatus.setText(fail);
+                                    btnRow.animate().cancel();
+                                    btnRow.setAlpha(0.0f);
+                                    btnRow.setVisibility(0);
+                                    btnRow.animate().alpha(1.0f).setDuration(240L).start();
                                     Toast.makeText(SettingsActivity.this, "OTA failed: " + fail, 1).show();
                                 }
                             });
