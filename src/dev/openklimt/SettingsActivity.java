@@ -5758,6 +5758,84 @@ public class SettingsActivity extends Activity {
         }, 650L);
     }
 
+    private static boolean isVersionNewer(String remoteVer, String currentVer) {
+        if (remoteVer == null || remoteVer.trim().isEmpty()) {
+            return false;
+        }
+        String r = remoteVer.trim();
+        if (r.startsWith("v") || r.startsWith("V")) {
+            r = r.substring(1);
+        }
+        String c = (currentVer == null) ? "0" : currentVer.trim();
+        if (c.startsWith("v") || c.startsWith("V")) {
+            c = c.substring(1);
+        }
+        int rDash = r.indexOf('-');
+        int cDash = c.indexOf('-');
+        String rNum = rDash >= 0 ? r.substring(0, rDash) : r;
+        String cNum = cDash >= 0 ? c.substring(0, cDash) : c;
+        String[] rp = rNum.split("\\.");
+        String[] cp = cNum.split("\\.");
+        int len = Math.max(rp.length, cp.length);
+        for (int i = 0; i < len; i++) {
+            int rv = 0;
+            int cv = 0;
+            if (i < rp.length) {
+                try {
+                    rv = Integer.parseInt(rp[i].replaceAll("[^0-9]", ""));
+                } catch (Throwable th) {
+                }
+            }
+            if (i < cp.length) {
+                try {
+                    cv = Integer.parseInt(cp[i].replaceAll("[^0-9]", ""));
+                } catch (Throwable th) {
+                }
+            }
+            if (rv != cv) {
+                return rv > cv;
+            }
+        }
+        return false;
+    }
+
+    private void cleanupInstalledOtaApks(final String currentVer) {
+        try {
+            java.io.File pubDl = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+            java.io.File appDl = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+            java.io.File[] dirs = new java.io.File[]{pubDl, appDl};
+            for (java.io.File d : dirs) {
+                if (d == null || !d.exists()) {
+                    continue;
+                }
+                java.io.File[] files = d.listFiles();
+                if (files == null) {
+                    continue;
+                }
+                for (java.io.File f : files) {
+                    String name = f.getName();
+                    if (name.startsWith("OpenKlimt_") && name.endsWith(".apk")) {
+                        String ver = name.substring("OpenKlimt_".length(), name.length() - 4);
+                        if (!isVersionNewer(ver, currentVer)) {
+                            String safePath = f.getAbsolutePath().replace("'", "'\\''");
+                            try {
+                                Runtime.getRuntime().exec(new String[]{"su", "-c", "rm -f '" + safePath + "'"}).waitFor();
+                            } catch (Throwable th) {
+                            }
+                            try {
+                                if (f.exists()) {
+                                    f.delete();
+                                }
+                            } catch (Throwable th2) {
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Throwable th) {
+        }
+    }
+
     private void checkOtaUpdatesOnLaunch() {
         new Thread(new Runnable() {
             @Override
@@ -5770,6 +5848,24 @@ public class SettingsActivity extends Activity {
                     }
                 } catch (Throwable th) {
                 }
+                // Clear stale OTA state if we already updated to or past it
+                SharedPreferences existingPrefs = SettingsActivity.this.getSharedPreferences(OtaUpdateReceiver.PREFS_NAME, 0);
+                if (existingPrefs.getBoolean(OtaUpdateReceiver.KEY_OTA_AVAILABLE, false)) {
+                    String savedVer = existingPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "");
+                    if (!isVersionNewer(savedVer, currentVer)) {
+                        SettingsActivity.this.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                OtaUpdateReceiver.clearOtaState(SettingsActivity.this);
+                                if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
+                                    SettingsActivity.this.mRefreshAboutOtaBtn.run();
+                                }
+                            }
+                        });
+                    }
+                }
+                SettingsActivity.this.cleanupInstalledOtaApks(currentVer);
+
                 String foundVer = null;
                 String foundLog = null;
                 String foundUrl = null;
@@ -5816,12 +5912,13 @@ public class SettingsActivity extends Activity {
                     }
                 } catch (Throwable th) {
                 }
-                if (foundVer != null && !foundVer.isEmpty() && foundUrl != null && !foundUrl.isEmpty() && !foundVer.equals(currentVer)) {
-                    final String ver = foundVer;
-                    final String log = (foundLog != null && !foundLog.trim().isEmpty())
-                            ? foundLog.trim()
+                final String finalFoundVer = foundVer;
+                final String finalFoundUrl = foundUrl;
+                final String finalFoundLog = foundLog;
+                if (finalFoundVer != null && !finalFoundVer.isEmpty() && finalFoundUrl != null && !finalFoundUrl.isEmpty() && isVersionNewer(finalFoundVer, currentVer)) {
+                    final String log = (finalFoundLog != null && !finalFoundLog.trim().isEmpty())
+                            ? finalFoundLog.trim()
                             : "• Test OTA update package\n• ColorOS 17 compatibility improvements\n• Smoother glass shaders & spring physics";
-                    final String dlUrl = foundUrl;
                     SettingsActivity.this.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -5831,10 +5928,23 @@ public class SettingsActivity extends Activity {
                             SharedPreferences prefs = SettingsActivity.this.getSharedPreferences(OtaUpdateReceiver.PREFS_NAME, 0);
                             String prevVer = prefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "");
                             boolean wasAvail = prefs.getBoolean(OtaUpdateReceiver.KEY_OTA_AVAILABLE, false);
-                            OtaUpdateReceiver.saveOtaState(SettingsActivity.this, ver, log, dlUrl);
-                            if (!wasAvail || !ver.equals(prevVer)) {
-                                OtaUpdateReceiver.showOtaNotification(SettingsActivity.this, ver, log);
+                            OtaUpdateReceiver.saveOtaState(SettingsActivity.this, finalFoundVer, log, finalFoundUrl);
+                            if (!wasAvail || !finalFoundVer.equals(prevVer)) {
+                                OtaUpdateReceiver.showOtaNotification(SettingsActivity.this, finalFoundVer, log);
                             }
+                            if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
+                                SettingsActivity.this.mRefreshAboutOtaBtn.run();
+                            }
+                        }
+                    });
+                } else if (finalFoundVer != null && !finalFoundVer.isEmpty()) {
+                    SettingsActivity.this.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (SettingsActivity.this.isFinishing()) {
+                                return;
+                            }
+                            OtaUpdateReceiver.clearOtaState(SettingsActivity.this);
                             if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
                                 SettingsActivity.this.mRefreshAboutOtaBtn.run();
                             }
@@ -9607,7 +9717,14 @@ public class SettingsActivity extends Activity {
                 SharedPreferences otaPrefs = SettingsActivity.this.getSharedPreferences(OtaUpdateReceiver.PREFS_NAME, 0);
                 boolean available = otaPrefs.getBoolean(OtaUpdateReceiver.KEY_OTA_AVAILABLE, false);
                 if (available) {
-                    String ver = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "4.7.0-test");
+                    String ver = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "");
+                    if (!isVersionNewer(ver, installedVerName)) {
+                        OtaUpdateReceiver.clearOtaState(SettingsActivity.this);
+                        available = false;
+                    }
+                }
+                if (available) {
+                    String ver = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "");
                     String log = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_CHANGELOG, "");
                     badgeView.setText(AppStrings.t(SettingsActivity.this, "Available"));
                     badgeView.setTextColor(Color.parseColor("#4DA3FF"));
@@ -9710,7 +9827,7 @@ public class SettingsActivity extends Activity {
                                 }
                             } catch (Throwable th) {
                             }
-                            final String ver = (foundVer != null && !foundVer.isEmpty()) ? foundVer : "4.7.0-test";
+                            final String ver = foundVer;
                             final String log = (foundLog != null && !foundLog.trim().isEmpty())
                                     ? foundLog.trim()
                                     : "• Test OTA update package\n• ColorOS 17 compatibility improvements\n• Smoother glass shaders & spring physics";
@@ -9720,30 +9837,32 @@ public class SettingsActivity extends Activity {
                                 public void run() {
                                     isDownloading[0] = false;
                                     primaryBtn.setEnabled(true);
-                                    OtaUpdateReceiver.saveOtaState(SettingsActivity.this, ver, log, dlUrl);
-                                    OtaUpdateReceiver.showOtaNotification(SettingsActivity.this, ver, log);
-                                    refreshStatus.run();
-                                    if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
-                                        SettingsActivity.this.mRefreshAboutOtaBtn.run();
+                                    if (ver != null && !ver.isEmpty() && dlUrl != null && !dlUrl.isEmpty() && isVersionNewer(ver, installedVerName)) {
+                                        OtaUpdateReceiver.saveOtaState(SettingsActivity.this, ver, log, dlUrl);
+                                        OtaUpdateReceiver.showOtaNotification(SettingsActivity.this, ver, log);
+                                        refreshStatus.run();
+                                        if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
+                                            SettingsActivity.this.mRefreshAboutOtaBtn.run();
+                                        }
+                                        Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "Update found: v" + ver), 0).show();
+                                    } else {
+                                        OtaUpdateReceiver.clearOtaState(SettingsActivity.this);
+                                        refreshStatus.run();
+                                        if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
+                                            SettingsActivity.this.mRefreshAboutOtaBtn.run();
+                                        }
+                                        Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "No updates available"), 0).show();
                                     }
-                                    Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "Update found: v" + ver), 0).show();
                                 }
                             });
                         }
                     }).start();
                     return;
                 }
-                int[] rootLoc = new int[2];
-                int[] btnLoc = new int[2];
-                SettingsActivity.this.mRootContainer.getLocationInWindow(rootLoc);
-                primaryBtn.getLocationInWindow(btnLoc);
-                float ox = (btnLoc[0] - rootLoc[0]) + (primaryBtn.getWidth() * 0.5f);
-                float oy = (btnLoc[1] - rootLoc[1]) + (primaryBtn.getHeight() * 0.5f);
-                SettingsActivity.this.playPulseShockwave(ox, oy);
-                SettingsActivity.this.playCsMatchmakingStartSfx();
 
                 if (downloadedApkPath[0] != null) {
                     final String apkPath = downloadedApkPath[0];
+                    final String safePath = apkPath.replace("'", "'\\''");
                     isDownloading[0] = true;
                     primaryBtn.setEnabled(false);
                     primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Installing..."));
@@ -9756,7 +9875,7 @@ public class SettingsActivity extends Activity {
                         public void run() {
                             int exitCode = -1;
                             try {
-                                String cmd = "cp '" + apkPath.replace("'", "'\\''") + "' /data/local/tmp/openklimt_ota.apk && pm install -r /data/local/tmp/openklimt_ota.apk && rm -f /data/local/tmp/openklimt_ota.apk";
+                                String cmd = "cp '" + safePath + "' /data/local/tmp/openklimt_ota.apk && pm install -r /data/local/tmp/openklimt_ota.apk && rm -f /data/local/tmp/openklimt_ota.apk '" + safePath + "'";
                                 Process proc = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
                                 exitCode = proc.waitFor();
                             } catch (Throwable th) {
@@ -9785,6 +9904,15 @@ public class SettingsActivity extends Activity {
                     }).start();
                     return;
                 }
+
+                int[] rootLoc = new int[2];
+                int[] btnLoc = new int[2];
+                SettingsActivity.this.mRootContainer.getLocationInWindow(rootLoc);
+                primaryBtn.getLocationInWindow(btnLoc);
+                float ox = (btnLoc[0] - rootLoc[0]) + (primaryBtn.getWidth() * 0.5f);
+                float oy = (btnLoc[1] - rootLoc[1]) + (primaryBtn.getHeight() * 0.5f);
+                SettingsActivity.this.playPulseShockwave(ox, oy);
+                SettingsActivity.this.playCsMatchmakingStartSfx();
 
                 isDownloading[0] = true;
                 primaryBtn.setEnabled(false);
