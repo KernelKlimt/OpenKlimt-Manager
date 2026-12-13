@@ -18,6 +18,7 @@ public class OtaUpdateReceiver extends BroadcastReceiver {
     public static final String KEY_OTA_AVAILABLE = "ota_available";
     public static final String KEY_OTA_VERSION = "ota_version";
     public static final String KEY_OTA_CHANGELOG = "ota_changelog";
+    public static final String KEY_OTA_URL = "ota_url";
     public static final String KEY_OTA_TIMESTAMP = "ota_timestamp";
 
     @Override
@@ -30,24 +31,34 @@ public class OtaUpdateReceiver extends BroadcastReceiver {
         }
         String version = intent.getStringExtra("version");
         if (version == null || version.trim().isEmpty()) {
-            version = "4.6.0-test";
+            version = "4.7.0-test";
         }
         String changelog = intent.getStringExtra("changelog");
         if (changelog == null || changelog.trim().isEmpty()) {
             changelog = "• Test OTA update notification\n• ColorOS 17 compatibility improvements\n• Stability and performance fixes";
         }
-        saveOtaState(context, version, changelog);
+        String url = intent.getStringExtra("url");
+        saveOtaState(context, version, changelog, url);
         showOtaNotification(context, version, changelog);
     }
 
     public static void saveOtaState(Context context, String version, String changelog) {
+        saveOtaState(context, version, changelog, null);
+    }
+
+    public static void saveOtaState(Context context, String version, String changelog, String url) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        prefs.edit()
+        SharedPreferences.Editor ed = prefs.edit()
                 .putBoolean(KEY_OTA_AVAILABLE, true)
                 .putString(KEY_OTA_VERSION, version)
                 .putString(KEY_OTA_CHANGELOG, changelog)
-                .putLong(KEY_OTA_TIMESTAMP, System.currentTimeMillis())
-                .commit();
+                .putLong(KEY_OTA_TIMESTAMP, System.currentTimeMillis());
+        if (url != null && !url.trim().isEmpty()) {
+            ed.putString(KEY_OTA_URL, url.trim());
+        } else {
+            ed.remove(KEY_OTA_URL);
+        }
+        ed.commit();
     }
 
     public static void clearOtaState(Context context) {
@@ -56,6 +67,7 @@ public class OtaUpdateReceiver extends BroadcastReceiver {
                 .putBoolean(KEY_OTA_AVAILABLE, false)
                 .remove(KEY_OTA_VERSION)
                 .remove(KEY_OTA_CHANGELOG)
+                .remove(KEY_OTA_URL)
                 .remove(KEY_OTA_TIMESTAMP)
                 .commit();
         try {

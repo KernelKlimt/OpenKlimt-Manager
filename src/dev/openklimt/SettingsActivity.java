@@ -9556,15 +9556,79 @@ public class SettingsActivity extends Activity {
                 boolean available = otaPrefs.getBoolean(OtaUpdateReceiver.KEY_OTA_AVAILABLE, false);
                 if (!available) {
                     SettingsActivity.this.ensureNotificationPermission();
-                    String ver = "4.6.0-test";
-                    String log = "• Test OTA update package\n• ColorOS 17 compatibility improvements\n• Smoother glass shaders & spring physics";
-                    OtaUpdateReceiver.saveOtaState(SettingsActivity.this, ver, log);
-                    OtaUpdateReceiver.showOtaNotification(SettingsActivity.this, ver, log);
-                    refreshStatus.run();
-                    if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
-                        SettingsActivity.this.mRefreshAboutOtaBtn.run();
-                    }
-                    Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "Update found: v" + ver), 0).show();
+                    isDownloading[0] = true;
+                    primaryBtn.setEnabled(false);
+                    primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Checking..."));
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            String foundVer = null;
+                            String foundLog = null;
+                            String foundUrl = null;
+                            try {
+                                java.net.URL url = new java.net.URL("https://api.github.com/repos/KernelKlimt/OpenKlimt-Manager/releases");
+                                javax.net.ssl.HttpsURLConnection conn = (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                                conn.setConnectTimeout(10000);
+                                conn.setReadTimeout(10000);
+                                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                                conn.setRequestProperty("User-Agent", "OpenKlimt-OTA");
+                                if (conn.getResponseCode() == 200) {
+                                    java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream()));
+                                    StringBuilder sb = new StringBuilder();
+                                    String line;
+                                    while ((line = br.readLine()) != null) {
+                                        sb.append(line);
+                                    }
+                                    br.close();
+                                    org.json.JSONArray arr = new org.json.JSONArray(sb.toString());
+                                    for (int idx = 0; idx < arr.length(); idx++) {
+                                        org.json.JSONObject rel = arr.getJSONObject(idx);
+                                        if (rel.optBoolean("draft", false)) {
+                                            continue;
+                                        }
+                                        org.json.JSONArray assets = rel.optJSONArray("assets");
+                                        if (assets == null) {
+                                            continue;
+                                        }
+                                        for (int a = 0; a < assets.length(); a++) {
+                                            org.json.JSONObject asset = assets.getJSONObject(a);
+                                            String name = asset.optString("name", "");
+                                            if (name.endsWith(".apk")) {
+                                                String tag = rel.optString("tag_name", "");
+                                                foundVer = tag.startsWith("v") ? tag.substring(1) : tag;
+                                                foundLog = rel.optString("body", "");
+                                                foundUrl = asset.optString("browser_download_url", "");
+                                                break;
+                                            }
+                                        }
+                                        if (foundUrl != null && !foundUrl.isEmpty()) {
+                                            break;
+                                        }
+                                    }
+                                }
+                            } catch (Throwable th) {
+                            }
+                            final String ver = (foundVer != null && !foundVer.isEmpty()) ? foundVer : "4.7.0-test";
+                            final String log = (foundLog != null && !foundLog.trim().isEmpty())
+                                    ? foundLog.trim()
+                                    : "• Test OTA update package\n• ColorOS 17 compatibility improvements\n• Smoother glass shaders & spring physics";
+                            final String dlUrl = foundUrl;
+                            SettingsActivity.this.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    isDownloading[0] = false;
+                                    primaryBtn.setEnabled(true);
+                                    OtaUpdateReceiver.saveOtaState(SettingsActivity.this, ver, log, dlUrl);
+                                    OtaUpdateReceiver.showOtaNotification(SettingsActivity.this, ver, log);
+                                    refreshStatus.run();
+                                    if (SettingsActivity.this.mRefreshAboutOtaBtn != null) {
+                                        SettingsActivity.this.mRefreshAboutOtaBtn.run();
+                                    }
+                                    Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "Update found: v" + ver), 0).show();
+                                }
+                            });
+                        }
+                    }).start();
                     return;
                 }
                 int[] rootLoc = new int[2];
@@ -9583,37 +9647,147 @@ public class SettingsActivity extends Activity {
                 progressSection.setVisibility(0);
                 progressSection.animate().alpha(1.0f).setDuration(240L).start();
 
-                ValueAnimator va = ValueAnimator.ofInt(0, 100);
-                activeAnim[0] = va;
-                va.setDuration(2400L);
-                va.setInterpolator(SettingsActivity.this.getEmphasizedInterpolator());
-                va.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+                final String targetVer = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_VERSION, "4.7.0-test");
+                final String savedUrl = otaPrefs.getString(OtaUpdateReceiver.KEY_OTA_URL, "");
+                new Thread(new Runnable() {
                     @Override
-                    public void onAnimationUpdate(ValueAnimator animator) {
-                        int pct = ((Integer) animator.getAnimatedValue()).intValue();
-                        progressPct.setText(pct + "%");
-                        if (pct < 70) {
-                            progressStatus.setText(AppStrings.t(SettingsActivity.this, "Downloading package..."));
-                        } else if (pct < 95) {
-                            progressStatus.setText(AppStrings.t(SettingsActivity.this, "Verifying signature..."));
+                    public void run() {
+                        String dlUrl = savedUrl;
+                        if (dlUrl == null || dlUrl.isEmpty()) {
+                            dlUrl = "https://github.com/KernelKlimt/OpenKlimt-Manager/releases/download/v" + targetVer + "/OpenKlimt_" + targetVer + ".apk";
+                        }
+                        java.io.File dlDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+                        if (!dlDir.exists()) {
+                            dlDir.mkdirs();
+                        }
+                        java.io.File outFile = new java.io.File(dlDir, "OpenKlimt_" + targetVer + ".apk");
+                        java.io.File partFile = new java.io.File(dlDir, "OpenKlimt_" + targetVer + ".apk.part");
+                        boolean ok = false;
+                        String errMsg = null;
+                        try {
+                            java.net.URL url = new java.net.URL(dlUrl);
+                            javax.net.ssl.HttpsURLConnection conn = (javax.net.ssl.HttpsURLConnection) url.openConnection();
+                            conn.setInstanceFollowRedirects(true);
+                            conn.setConnectTimeout(15000);
+                            conn.setReadTimeout(30000);
+                            conn.setRequestProperty("User-Agent", "OpenKlimt-OTA");
+                            int code = conn.getResponseCode();
+                            if (code == 200) {
+                                int total = conn.getContentLength();
+                                java.io.InputStream is = conn.getInputStream();
+                                java.io.FileOutputStream fos;
+                                try {
+                                    fos = new java.io.FileOutputStream(partFile);
+                                } catch (Throwable ioErr) {
+                                    java.io.File appDl = SettingsActivity.this.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                                    if (appDl != null && !appDl.exists()) {
+                                        appDl.mkdirs();
+                                    }
+                                    outFile = new java.io.File(appDl, "OpenKlimt_" + targetVer + ".apk");
+                                    partFile = new java.io.File(appDl, "OpenKlimt_" + targetVer + ".apk.part");
+                                    fos = new java.io.FileOutputStream(partFile);
+                                }
+                                byte[] buf = new byte[16384];
+                                long readTotal = 0L;
+                                int lastPct = -1;
+                                int n;
+                                while ((n = is.read(buf)) != -1) {
+                                    fos.write(buf, 0, n);
+                                    readTotal += n;
+                                    final int pct = total > 0 ? Math.min(95, (int) ((readTotal * 95L) / total)) : 50;
+                                    if (pct != lastPct) {
+                                        lastPct = pct;
+                                        SettingsActivity.this.runOnUiThread(new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                progressPct.setText(pct + "%");
+                                                progressStatus.setText(AppStrings.t(SettingsActivity.this, "Downloading package..."));
+                                                int trackW = progressTrack.getWidth();
+                                                if (trackW > 0) {
+                                                    ViewGroup.LayoutParams lp = progressFill.getLayoutParams();
+                                                    lp.width = Math.round((trackW * pct) / 100.0f);
+                                                    progressFill.setLayoutParams(lp);
+                                                }
+                                            }
+                                        });
+                                    }
+                                }
+                                fos.flush();
+                                fos.close();
+                                is.close();
+                                if (outFile.exists()) {
+                                    outFile.delete();
+                                }
+                                partFile.renameTo(outFile);
+                                ok = outFile.exists() && outFile.length() > 10000L;
+                            } else {
+                                errMsg = "HTTP " + code;
+                            }
+                        } catch (Throwable th) {
+                            errMsg = th.getMessage();
+                        }
+                        if (ok) {
+                            final String apkPath = outFile.getAbsolutePath();
+                            SettingsActivity.this.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    progressPct.setText("98%");
+                                    progressStatus.setText(AppStrings.t(SettingsActivity.this, "Installing with root..."));
+                                    int trackW = progressTrack.getWidth();
+                                    if (trackW > 0) {
+                                        ViewGroup.LayoutParams lp = progressFill.getLayoutParams();
+                                        lp.width = Math.round((trackW * 98) / 100.0f);
+                                        progressFill.setLayoutParams(lp);
+                                    }
+                                }
+                            });
+                            int exitCode = -1;
+                            try {
+                                String cmd = "cp '" + apkPath.replace("'", "'\\''") + "' /data/local/tmp/openklimt_ota.apk && pm install -r /data/local/tmp/openklimt_ota.apk && rm -f /data/local/tmp/openklimt_ota.apk";
+                                Process proc = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
+                                exitCode = proc.waitFor();
+                            } catch (Throwable th) {
+                            }
+                            final int finalExit = exitCode;
+                            SettingsActivity.this.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    isDownloading[0] = false;
+                                    primaryBtn.setEnabled(true);
+                                    progressPct.setText("100%");
+                                    int trackW = progressTrack.getWidth();
+                                    if (trackW > 0) {
+                                        ViewGroup.LayoutParams lp = progressFill.getLayoutParams();
+                                        lp.width = trackW;
+                                        progressFill.setLayoutParams(lp);
+                                    }
+                                    if (finalExit == 0) {
+                                        progressStatus.setText(AppStrings.t(SettingsActivity.this, "Installed"));
+                                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Installed"));
+                                        OtaUpdateReceiver.clearOtaState(SettingsActivity.this);
+                                        Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "OTA installed successfully"), 0).show();
+                                    } else {
+                                        progressStatus.setText(AppStrings.t(SettingsActivity.this, "Ready to install"));
+                                        primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Package Ready"));
+                                        Toast.makeText(SettingsActivity.this, "Downloaded to " + apkPath + " (root install exit " + finalExit + ")", 1).show();
+                                    }
+                                }
+                            });
                         } else {
-                            progressStatus.setText(AppStrings.t(SettingsActivity.this, "Ready to install"));
-                        }
-                        int trackW = progressTrack.getWidth();
-                        if (trackW > 0) {
-                            ViewGroup.LayoutParams lp = progressFill.getLayoutParams();
-                            lp.width = Math.round((trackW * pct) / 100.0f);
-                            progressFill.setLayoutParams(lp);
-                        }
-                        if (pct == 100) {
-                            isDownloading[0] = false;
-                            primaryBtn.setEnabled(true);
-                            primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Package Ready"));
-                            Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "OTA package verified and ready"), 0).show();
+                            final String fail = errMsg != null ? errMsg : "Download failed";
+                            SettingsActivity.this.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    isDownloading[0] = false;
+                                    primaryBtn.setEnabled(true);
+                                    primaryBtn.setText(AppStrings.t(SettingsActivity.this, "Download & Install"));
+                                    progressStatus.setText(fail);
+                                    Toast.makeText(SettingsActivity.this, "OTA failed: " + fail, 1).show();
+                                }
+                            });
                         }
                     }
-                });
-                va.start();
+                }).start();
             }
         });
 
