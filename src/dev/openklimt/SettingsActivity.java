@@ -8243,16 +8243,16 @@ public class SettingsActivity extends Activity {
         layoutParams.gravity = 1;
         layoutParams.topMargin = dp(20.0f);
         linearLayout.addView(imageView, layoutParams);
-        String str3 = "5.0.0";
+        String str3 = "5.0.1";
         long longVersionCode = 10;
         try {
             PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-            str3 = packageInfo.versionName != null ? packageInfo.versionName : "5.0.0";
+            str3 = packageInfo.versionName != null ? packageInfo.versionName : "5.0.1";
             longVersionCode = Build.VERSION.SDK_INT >= 28 ? packageInfo.getLongVersionCode() : packageInfo.versionCode;
         } catch (Throwable th) {
         }
         TextView textView = new TextView(this);
-        textView.setText("v" + str3 + " (Build " + longVersionCode + " | 13.12.2026)");
+        textView.setText("v" + str3 + " (Build " + longVersionCode + " | 14.12.2026)");
         textView.setTextSize(2, 13.0f);
         textView.setTextColor(COLOR_TEXT_SECONDARY);
         textView.setGravity(17);
@@ -9495,7 +9495,7 @@ public class SettingsActivity extends Activity {
             content.setElevation(dp(30.0f));
         }
 
-        String currentVerName = "5.0.0";
+        String currentVerName = "5.0.1";
         long currentVerCode = 10;
         try {
             PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);

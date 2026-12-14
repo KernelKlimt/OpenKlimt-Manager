@@ -1466,6 +1466,10 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
         }
     }
 
+    private static boolean isHomeTimelineTabVm(Object vm) {
+        return vm != null && "com.oplus.gallery.timelinepage.TimelineTabViewModel".equals(vm.getClass().getName());
+    }
+
     private static void installGalleryFilterPersistHooks(final ClassLoader classLoader) {
         try {
             Class<?> vmCls = XposedHelpers.findClassIfExists("com.oplus.gallery.business_lib.timeline.viewmodel.TimelineViewModel", classLoader);
@@ -1473,7 +1477,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.hookAllConstructors(vmCls, new XC_MethodHook() {
                     @Override
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam param) throws Throwable {
-                        if (!HookEntry.isKeepGalleryFilterEnabled()) {
+                        if (!HookEntry.isKeepGalleryFilterEnabled() || !HookEntry.isHomeTimelineTabVm(param.thisObject)) {
                             return;
                         }
                         sVmCreatedMs = android.os.SystemClock.uptimeMillis();
@@ -1484,7 +1488,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.hookAllMethods(vmCls, "r", new XC_MethodHook() {
                     @Override
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam param) throws Throwable {
-                        if (!HookEntry.isKeepGalleryFilterEnabled() || sRestoringGalleryFilter) {
+                        if (!HookEntry.isKeepGalleryFilterEnabled() || sRestoringGalleryFilter || !HookEntry.isHomeTimelineTabVm(param.thisObject)) {
                             return;
                         }
                         Object mapArg = (param.args != null && param.args.length > 0) ? param.args[0] : null;
@@ -1497,7 +1501,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                     }
                 });
             }
-            XposedBridge.log("[OpenKlimt] Installed TimelineViewModel filter persistence hooks");
+            XposedBridge.log("[OpenKlimt] Installed TimelineTabViewModel (home-only) filter persistence hooks");
         } catch (Throwable th) {
             XposedBridge.log("[OpenKlimt] TimelineViewModel hook error: " + th);
         }
