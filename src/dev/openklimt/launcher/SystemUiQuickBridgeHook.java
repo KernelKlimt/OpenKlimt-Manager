@@ -542,23 +542,17 @@ public class SystemUiQuickBridgeHook {
                 intent.putExtra("playing", z2);
                 if (playbackState != null) {
                     try {
+                        z = false;
                         if (playbackState.getCustomActions() != null) {
-                            Iterator<PlaybackState.CustomAction> it = playbackState.getCustomActions().iterator();
-                            while (true) {
-                                if (it.hasNext()) {
-                                    PlaybackState.CustomAction next = it.next();
-                                    String lowerCase = (next.getAction() + " " + ((Object) next.getName())).toLowerCase(Locale.US);
-                                    if (lowerCase.contains("thumb_up") || lowerCase.contains("like") || lowerCase.contains("heart")) {
-                                        if (lowerCase.contains("unlike") || lowerCase.contains("remove") || lowerCase.contains("selected") || lowerCase.contains("filled") || lowerCase.contains("on")) {
-                                            z = true;
-                                        }
+                            for (PlaybackState.CustomAction next : playbackState.getCustomActions()) {
+                                String lowerCase = (next.getAction() + " " + ((Object) next.getName())).toLowerCase(Locale.US);
+                                if (lowerCase.contains("thumb_up") || lowerCase.contains("like") || lowerCase.contains("heart")) {
+                                    if (lowerCase.contains("unlike") || lowerCase.contains("remove") || lowerCase.contains("selected") || lowerCase.contains("filled") || lowerCase.contains("on")) {
+                                        z = true;
+                                        break;
                                     }
-                                } else {
-                                    z = false;
                                 }
                             }
-                        } else {
-                            z = false;
                         }
                         if (!z) {
                             try {
