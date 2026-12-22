@@ -227,6 +227,11 @@ public final class AppStrings {
         put("A reboot is required to apply the installed module changes. Do you want to reboot now?", "Для применения изменений установленного модуля требуется перезагрузка. Перезагрузить сейчас?", "Cần khởi động lại để áp dụng thay đổi của mô-đun đã cài đặt. Khởi động lại ngay?");
         put("Restarting the system scope required for %s will reboot your device. Reboot now?", "Перезапуск системного процесса для «%s» приведёт к перезагрузке устройства. Перезагрузить сейчас?", "Khởi động lại tiến trình hệ thống cho \"%s\" sẽ khởi động lại thiết bị. Khởi động lại ngay?");
         put("Delete Flashlight Module?", "Удалить модуль фонарика?", "Xóa mô-đun Đèn pin?");
+        put("Vibration Patch (Klimt Vibration patch)", "Патч вибрации (Klimt Vibration patch)", "Bản vá Rung (Klimt Vibration patch)");
+        put("Triggers SiH688x continuous buzz on incoming notification, ringtone, and alarm vibrations when ColorOS RTP waveforms are dropped.", "Включает непрерывную вибрацию SiH688x для уведомлений, звонков и будильников, когда ColorOS сбрасывает RTP-эффекты.", "Kích hoạt rung liên tục SiH688x cho thông báo, nhạc chuông và báo thức khi dạng sóng RTP của ColorOS bị bỏ qua.");
+        put("Delete Vibration Patch?", "Удалить патч вибрации?", "Xóa bản vá rung?");
+        put("Are you sure you want to delete the Klimt Vibration patch module? A reboot will be required to revert changes.", "Вы уверены, что хотите удалить модуль Klimt Vibration patch? Для отката изменений потребуется перезагрузка.", "Bạn có chắc muốn xóa mô-đun Klimt Vibration patch? Cần khởi động lại để hoàn tác các thay đổi.");
+        put("Camera version is inappropriate, install the working version from github release 5.0.2", "Неподходящая версия камеры, установите рабочую версию из релиза 5.0.2 на GitHub", "Phiên bản máy ảnh không phù hợp, hãy cài đặt phiên bản hoạt động từ bản phát hành 5.0.2 trên GitHub");
         put("Apply", "Применить", "Áp dụng");
         put("Save", "Сохранить", "Lưu");
         put("Write only the series/model name without \"Xiaomi\":\n(e.g. 15T Pro, 15 Ultra, Pad 6)", "Введите только серию/модель без «Xiaomi»:\n(напр. 15T Pro, 15 Ultra, Pad 6)", "Chỉ nhập tên dòng/mẫu máy không cần \"Xiaomi\":\n(ví dụ: 15T Pro, 15 Ultra, Pad 6)");
@@ -537,6 +542,11 @@ public final class AppStrings {
         map.put("A reboot is required to apply the installed module changes. Do you want to reboot now?", "Для застосування змін встановленого модуля потрібне перезавантаження. Перезавантажити зараз?");
         map.put("Restarting the system scope required for %s will reboot your device. Reboot now?", "Перезапуск системного процесу для «%s» призведе до перезавантаження пристрою. Перезавантажити зараз?");
         map.put("Delete Flashlight Module?", "Видалити модуль ліхтарика?");
+        map.put("Vibration Patch (Klimt Vibration patch)", "Патч вібрації (Klimt Vibration patch)");
+        map.put("Triggers SiH688x continuous buzz on incoming notification, ringtone, and alarm vibrations when ColorOS RTP waveforms are dropped.", "Вмикає безперервну вібрацію SiH688x для сповіщень, дзвінків і будильників, коли ColorOS скидає RTP-ефекти.");
+        map.put("Delete Vibration Patch?", "Видалити патч вібрації?");
+        map.put("Are you sure you want to delete the Klimt Vibration patch module? A reboot will be required to revert changes.", "Ви впевнені, що хочете видалити модуль Klimt Vibration patch? Для скасування змін знадобиться перезавантаження.");
+        map.put("Camera version is inappropriate, install the working version from github release 5.0.2", "Невідповідна версія камери, встановіть робочу версію з релізу 5.0.2 на GitHub");
         map.put("Apply", "Застосувати");
         map.put("Write only the series/model name without \"Xiaomi\":\n(e.g. 15T Pro, 15 Ultra, Pad 6)", "Введіть лише серію/модель без «Xiaomi»:\n(напр. 15T Pro, 15 Ultra, Pad 6)");
         map.put("e.g. 15T Pro", "напр. 15T Pro");

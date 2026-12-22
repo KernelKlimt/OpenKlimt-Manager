@@ -130,6 +130,7 @@ public class SettingsActivity extends Activity {
     private static final String ASSET_RING_MODE_ZIP = "ring_mode_sync_v1.0.zip";
     private static final String ASSET_TWEAKS_ZIP = "klimt-port-tweaks-v2.0.zip";
     private static final String ASSET_VOLUME_FIX_ZIP = "KlimtVFix.zip";
+    private static final String ASSET_VIBRO_PATCH_ZIP = "Klimt_Vibration_patch_v1.0.zip";
     public static final String KEY_10X_SHARPNESS_BOOST = "enable_10x_sharpness_boost";
     public static final String KEY_ADD_10X_ZOOM_BUTTON = "add_10x_zoom_button";
     public static final String KEY_APP_HAPTICS = "app_haptics";
@@ -177,10 +178,12 @@ public class SettingsActivity extends Activity {
     private static final String MODULE_DIR_RING_MODE = "/data/adb/modules/ring_mode_sync";
     private static final String MODULE_DIR_TWEAKS = "/data/adb/modules/klimt-port-tweaks";
     private static final String MODULE_DIR_VOLUME_FIX = "/data/adb/modules/KlimtVFix";
+    private static final String MODULE_DIR_VIBRO_PATCH = "/data/adb/modules/klimt_vibration_patch";
     private static final String MODULE_ID_FLASHLIGHT = "KlimtTFix";
     private static final String MODULE_ID_RING_MODE = "ring_mode_sync";
     private static final String MODULE_ID_TWEAKS = "klimt-port-tweaks";
     private static final String MODULE_ID_VOLUME_FIX = "KlimtVFix";
+    private static final String MODULE_ID_VIBRO_PATCH = "klimt_vibration_patch";
     public static final String PREF_NAME = "klimt_camera_prefs";
     private static final int VIEW_ACTION_BUTTON = 3;
     private static final int VIEW_APP_SETTINGS = 6;
@@ -221,6 +224,9 @@ public class SettingsActivity extends Activity {
     private TextView mFirstSetupRootBadge;
     private View mFlashlightEntryRow;
     private TextView mFlashlightLockHintView;
+    private View mVibroPatchEntryRow;
+    private TextView mVibroPatchLockHintView;
+    private Runnable mRefreshVibroPatchState;
     private ColorOsFloatingBar mFloatingBottomBar;
     private ColorOsAuroraBackgroundView mMainAuroraBg;
     private ValueAnimator mMainPageSettleAnimator;
@@ -304,6 +310,8 @@ public class SettingsActivity extends Activity {
     private volatile boolean mHasRootAccess = false;
     private volatile boolean mHasLspAccess = false;
     private boolean mIsKlimtDevice = false;
+    private static final String REQUIRED_CAMERA_VERSION = "6.7.000790.0";
+    private boolean mIsCameraVersionValid = true;
     private boolean mTweaksFlashedThisBoot = false;
 
     private void applyThemePalette() {
@@ -346,6 +354,15 @@ public class SettingsActivity extends Activity {
             return objInvoke != null ? objInvoke.toString().trim() : "";
         } catch (Throwable th) {
             return "";
+        }
+    }
+
+    private boolean checkIsCameraVersionValid() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo("com.android.camera", 0);
+            return pi != null && REQUIRED_CAMERA_VERSION.equals(pi.versionName);
+        } catch (Throwable th) {
+            return false;
         }
     }
 
@@ -781,7 +798,7 @@ public class SettingsActivity extends Activity {
         arrayList.add(new DockSearchItem(strT6, AppStrings.t(this, "Home"), "launcher page " + AppStrings.allTerms("Home"), runnable6));
         arrayList.add(new DockSearchItem(strT7, AppStrings.t(this, "Home"), "tweaks page " + AppStrings.allTerms("Home"), runnable7));
         if (this.mIsKlimtDevice) {
-            str = "Fix The Low Volume, KlimtTFix, Ring Mode Vibration Sync";
+            str = "Fix The Low Volume, KlimtTFix, Ring Mode Vibration Sync, Vibration Patch";
         } else {
             str = "Fix The Low Volume, Ring Mode Vibration Sync";
         }
@@ -2772,7 +2789,7 @@ public class SettingsActivity extends Activity {
                     if (Boolean.TRUE.equals(childAt.getTag(2131427413))) {
                         f = 0.42f;
                     } else if (childAt == this.mCameraEntryRow) {
-                        f = (this.mHasRootAccess && this.mIsKlimtDevice) ? 1.0f : 0.42f;
+                        f = (this.mHasRootAccess && this.mIsKlimtDevice && this.mIsCameraVersionValid) ? 1.0f : 0.42f;
                     } else {
                         f = 1.0f;
                     }
@@ -2840,15 +2857,19 @@ public class SettingsActivity extends Activity {
 
     private void updateRootLockedEntries(boolean z) {
         int i = VIEW_SEARCH_BAR;
-        boolean z2 = z && this.mIsKlimtDevice;
+        boolean z2 = z && this.mIsKlimtDevice && this.mIsCameraVersionValid;
         float f = z ? 1.0f : 0.42f;
         float f2 = z2 ? 1.0f : 0.42f;
         if (this.mCameraEntryRow != null) {
             this.mCameraEntryRow.animate().alpha(f2).setDuration(260L).setInterpolator(getSpringInterpolator()).start();
-            if (!this.mIsKlimtDevice) {
+            if (!this.mIsKlimtDevice || !this.mIsCameraVersionValid) {
                 this.mCameraEntryRow.setEnabled(false);
                 this.mCameraEntryRow.setClickable(false);
                 this.mCameraEntryRow.setFocusable(false);
+            } else {
+                this.mCameraEntryRow.setEnabled(true);
+                this.mCameraEntryRow.setClickable(true);
+                this.mCameraEntryRow.setFocusable(true);
             }
         }
         if (this.mTweaksEntryRow != null) {
@@ -2856,6 +2877,9 @@ public class SettingsActivity extends Activity {
         }
         if (this.mFlashlightEntryRow != null) {
             this.mFlashlightEntryRow.animate().alpha(z && this.mIsKlimtDevice ? 1.0f : 0.42f).setDuration(260L).setInterpolator(getSpringInterpolator()).start();
+        }
+        if (this.mVibroPatchEntryRow != null) {
+            this.mVibroPatchEntryRow.animate().alpha(z && this.mIsKlimtDevice ? 1.0f : 0.42f).setDuration(260L).setInterpolator(getSpringInterpolator()).start();
         }
         if (this.mVolumeFixEntryRow != null) {
             this.mVolumeFixEntryRow.animate().alpha(f).setDuration(260L).setInterpolator(getSpringInterpolator()).start();
@@ -2866,7 +2890,8 @@ public class SettingsActivity extends Activity {
         String strT = AppStrings.t(this, "Cant check installed modules without root access");
         String strT2 = AppStrings.t(this, "Only available for Xiaomi 15T Pro");
         if (this.mCameraLockHintView != null) {
-            this.mCameraLockHintView.setText(this.mIsKlimtDevice ? AppStrings.t(this, "Root access required") : strT2);
+            String camHintText = !this.mIsKlimtDevice ? strT2 : (!this.mIsCameraVersionValid ? AppStrings.t(this, "Camera version is inappropriate, install the working version from github release 5.0.2") : AppStrings.t(this, "Root access required"));
+            this.mCameraLockHintView.setText(camHintText);
             this.mCameraLockHintView.setVisibility(z2 ? VIEW_SEARCH_BAR : 0);
         }
         if (this.mFlashlightLockHintView != null) {
@@ -2877,6 +2902,11 @@ public class SettingsActivity extends Activity {
             }
             textView.setText(strT2);
             this.mFlashlightLockHintView.setVisibility(z3 ? VIEW_SEARCH_BAR : 0);
+        }
+        if (this.mVibroPatchLockHintView != null) {
+            boolean zVib = z && this.mIsKlimtDevice;
+            this.mVibroPatchLockHintView.setText(this.mIsKlimtDevice ? strT : AppStrings.t(this, "Only available for Xiaomi 15T Pro"));
+            this.mVibroPatchLockHintView.setVisibility(zVib ? VIEW_SEARCH_BAR : 0);
         }
         if (this.mVolumeFixLockHintView != null) {
             this.mVolumeFixLockHintView.setText(strT);
@@ -2896,6 +2926,9 @@ public class SettingsActivity extends Activity {
         }
         if (this.mRefreshFlashlightState != null) {
             this.mRefreshFlashlightState.run();
+        }
+        if (this.mRefreshVibroPatchState != null) {
+            this.mRefreshVibroPatchState.run();
         }
         if (this.mRefreshVolumeFixState != null) {
             this.mRefreshVolumeFixState.run();
@@ -3118,6 +3151,7 @@ public class SettingsActivity extends Activity {
     @Override // android.app.Activity
     protected void onResume() {
         super.onResume();
+        this.mIsCameraVersionValid = checkIsCameraVersionValid();
         if (this.mMainAuroraBg != null && this.mCurrentView == 0) {
             this.mMainAuroraBg.setPaused(false);
         }
@@ -5727,6 +5761,7 @@ public class SettingsActivity extends Activity {
             applyWindow120Fps(window);
         }
         this.mIsKlimtDevice = checkIsKlimtDevice();
+        this.mIsCameraVersionValid = checkIsCameraVersionValid();
         SharedPreferences modulePrefs = getModulePrefs();
         if (!modulePrefs.contains(KEY_UNLOCK_FULL_SHOTSTEADY)) {
             modulePrefs.edit().putBoolean(KEY_UNLOCK_FULL_SHOTSTEADY, false).putBoolean(KEY_DISABLE_AUTO_FRAMERATE, false).putBoolean(KEY_ENABLE_CUSTOM_WATERMARK_MODEL, false).putInt(KEY_WATERMARK_MODEL_MODE, 0).putString(KEY_WATERMARK_CUSTOM_TEXT, "15T Pro").putBoolean(KEY_ENABLE_CUSTOM_PHOTO_ZOOM, false).putInt(KEY_MAX_PHOTO_ZOOM, 100).putBoolean(KEY_ENABLE_CUSTOM_VIDEO_ZOOM, false).putInt(KEY_MAX_VIDEO_ZOOM, 15).putBoolean(KEY_ENABLE_AUTO_BRIGHTNESS_FIX, this.mIsKlimtDevice).putBoolean(KEY_ENABLE_ACTION_BUTTON, true).putBoolean(KEY_ENABLE_OREALITY_FIX, this.mIsKlimtDevice).commit();
@@ -6018,9 +6053,13 @@ public class SettingsActivity extends Activity {
         linearLayout.addView(linearLayout2, layoutParams4);
         this.mCameraLockHintView = new TextView(this);
         String strT = AppStrings.t(this, "Only available for Xiaomi 15T Pro");
-        this.mCameraEntryRow = createNavigationEntryRow(AppStrings.t(this, "Camera"), AppStrings.t(this, "Full shotsteady, auto fps drop, zoom adjustment and some always active features."), this.mCameraLockHintView, this.mIsKlimtDevice ? AppStrings.t(this, "Root access required") : strT, this.mIsKlimtDevice ? new View.OnClickListener() { // from class: dev.openklimt.SettingsActivity.64
+        String camInitHint = !this.mIsKlimtDevice ? strT : (!this.mIsCameraVersionValid ? AppStrings.t(this, "Camera version is inappropriate, install the working version from github release 5.0.2") : AppStrings.t(this, "Root access required"));
+        this.mCameraEntryRow = createNavigationEntryRow(AppStrings.t(this, "Camera"), AppStrings.t(this, "Full shotsteady, auto fps drop, zoom adjustment and some always active features."), this.mCameraLockHintView, camInitHint, (this.mIsKlimtDevice && this.mIsCameraVersionValid) ? new View.OnClickListener() { // from class: dev.openklimt.SettingsActivity.64
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
+                if (!SettingsActivity.this.mIsCameraVersionValid) {
+                    return;
+                }
                 if (!SettingsActivity.this.mHasRootAccess) {
                     SettingsActivity.this.playInvalidShakeAnimation(SettingsActivity.this.mCameraEntryRow);
                     Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "Root access required to unlock Camera scope"), 0).show();
@@ -6029,8 +6068,8 @@ public class SettingsActivity extends Activity {
                 }
             }
         } : null);
-        this.mCameraEntryRow.setAlpha((this.mHasRootAccess && this.mIsKlimtDevice) ? 1.0f : 0.42f);
-        if (!this.mIsKlimtDevice) {
+        this.mCameraEntryRow.setAlpha((this.mHasRootAccess && this.mIsKlimtDevice && this.mIsCameraVersionValid) ? 1.0f : 0.42f);
+        if (!this.mIsKlimtDevice || !this.mIsCameraVersionValid) {
             this.mCameraEntryRow.setEnabled(false);
             this.mCameraEntryRow.setClickable(false);
             this.mCameraEntryRow.setFocusable(false);
@@ -6760,6 +6799,223 @@ public class SettingsActivity extends Activity {
         this.mRefreshRingModeState = anonymousClass80;
         colorOsPillButton5.setOnClickListener(new AnonymousClass81(linearLayout20, new boolean[]{false}, zArr6, colorOsPillButton5, textView25, anonymousClass80));
         anonymousClass80.run();
+        final LinearLayout vibroPanelCard = new LinearLayout(this);
+        vibroPanelCard.setOrientation(1);
+        ColorOsGlassBackgroundView.attachToPanel(vibroPanelCard, 24.0f);
+        vibroPanelCard.setPadding(dp(20.0f), dp(18.0f), dp(20.0f), dp(16.0f));
+        vibroPanelCard.setClipChildren(false);
+        vibroPanelCard.setClipToPadding(false);
+        LinearLayout.LayoutParams vibroCardLp = new LinearLayout.LayoutParams(-1, -2);
+        vibroCardLp.bottomMargin = dp(26.0f);
+        linearLayout10.addView(vibroPanelCard, vibroCardLp);
+        LinearLayout vibroInner = new LinearLayout(this);
+        vibroInner.setOrientation(1);
+        vibroInner.setClipChildren(false);
+        vibroInner.setClipToPadding(false);
+        vibroInner.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+        vibroPanelCard.addView(vibroInner);
+        final boolean vibroRestricted = !this.mIsKlimtDevice;
+        this.mVibroPatchEntryRow = vibroInner;
+        vibroInner.setAlpha((!this.mHasRootAccess || vibroRestricted) ? 0.42f : 1.0f);
+        LinearLayout vibroHeader = new LinearLayout(this);
+        vibroHeader.setOrientation(0);
+        vibroHeader.setGravity(16);
+        vibroInner.addView(vibroHeader, new LinearLayout.LayoutParams(-1, -2));
+        TextView vibroTitle = new TextView(this);
+        vibroTitle.setText(AppStrings.t(this, "Vibration Patch (Klimt Vibration patch)"));
+        vibroTitle.setTextSize(2, 16.5f);
+        vibroTitle.setTypeface(Typeface.create("sans-serif-medium", 0));
+        vibroTitle.setTextColor(COLOR_TEXT_PRIMARY);
+        vibroTitle.setSingleLine(false);
+        vibroTitle.setEllipsize(null);
+        LinearLayout.LayoutParams vibroTitleLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        vibroTitleLp.rightMargin = dp(12.0f);
+        vibroHeader.addView(vibroTitle, vibroTitleLp);
+        final TextView vibroBadge = new TextView(this);
+        vibroBadge.setTextSize(2, 11.5f);
+        vibroBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        vibroBadge.setGravity(17);
+        vibroBadge.setSingleLine(true);
+        if (Build.VERSION.SDK_INT >= 17) {
+            vibroBadge.setTextAlignment(4);
+        }
+        vibroBadge.setIncludeFontPadding(false);
+        vibroBadge.setPadding(dp(12.0f), dp(4.0f), dp(12.0f), dp(4.0f));
+        vibroBadge.setMinWidth(dp(76.0f));
+        vibroHeader.addView(vibroBadge, new LinearLayout.LayoutParams(-2, -2));
+        TextView vibroDesc = new TextView(this);
+        vibroDesc.setText(AppStrings.t(this, "Triggers SiH688x continuous buzz on incoming notification, ringtone, and alarm vibrations when ColorOS RTP waveforms are dropped."));
+        vibroDesc.setTextSize(2, 13.0f);
+        vibroDesc.setTextColor(COLOR_TEXT_SECONDARY);
+        vibroDesc.setLineSpacing(dp(2.0f), 1.15f);
+        LinearLayout.LayoutParams vibroDescLp = new LinearLayout.LayoutParams(-1, -2);
+        vibroDescLp.topMargin = dp(4.0f);
+        vibroInner.addView(vibroDesc, vibroDescLp);
+        this.mVibroPatchLockHintView = new TextView(this);
+        this.mVibroPatchLockHintView.setText(AppStrings.t(this, vibroRestricted ? "Only available for Xiaomi 15T Pro" : "Cant check installed modules without root access"));
+        this.mVibroPatchLockHintView.setTextSize(2, 12.0f);
+        this.mVibroPatchLockHintView.setTextColor(COLOR_TEXT_WARNING);
+        LinearLayout.LayoutParams vibroHintLp = new LinearLayout.LayoutParams(-1, -2);
+        vibroHintLp.topMargin = dp(4.0f);
+        vibroInner.addView(this.mVibroPatchLockHintView, vibroHintLp);
+        final ColorOsPillButton vibroBtn = new ColorOsPillButton(this, AppStrings.t(this, "Flash"), 3, 22.0f);
+        vibroBtn.setTextSizeSp(16.0f);
+        if (Build.VERSION.SDK_INT >= 21) {
+            vibroBtn.setElevation(dp(12.0f));
+            vibroBtn.setZ(100.0f);
+        }
+        vibroBtn.bringToFront();
+        if (vibroRestricted) {
+            vibroBtn.setEnabled(false);
+            vibroBtn.setClickable(false);
+            vibroBtn.setFocusable(false);
+        }
+        LinearLayout.LayoutParams vibroBtnLp = new LinearLayout.LayoutParams(-1, -2);
+        vibroBtnLp.topMargin = dp(14.0f);
+        vibroInner.addView(vibroBtn, vibroBtnLp);
+        final boolean[] vibroInstalled = {false};
+        final boolean[] vibroBusy = {false};
+        final GradientDrawable vibroGreenBg = gradientDrawable;
+        final GradientDrawable vibroRedBg = gradientDrawable2;
+        final Runnable refreshVibro = new Runnable() {
+            @Override
+            public void run() {
+                if (vibroRestricted) {
+                    SettingsActivity.this.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            SettingsActivity.this.mVibroPatchLockHintView.setText(AppStrings.t(SettingsActivity.this, "Only available for Xiaomi 15T Pro"));
+                            SettingsActivity.this.mVibroPatchLockHintView.setVisibility(0);
+                            vibroBadge.setVisibility(SettingsActivity.VIEW_SEARCH_BAR);
+                            vibroBtn.setEnabled(false);
+                            vibroBtn.setClickable(false);
+                            vibroBtn.setFocusable(false);
+                            vibroBtn.setText(AppStrings.t(SettingsActivity.this, "Flash"));
+                            vibroBtn.setStyle(3);
+                        }
+                    });
+                    return;
+                }
+                if (!SettingsActivity.this.mHasRootAccess) {
+                    SettingsActivity.this.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            SettingsActivity.this.mVibroPatchLockHintView.setVisibility(0);
+                            vibroBadge.setVisibility(SettingsActivity.VIEW_SEARCH_BAR);
+                            vibroBtn.setEnabled(true);
+                            vibroBtn.setAlpha(1.0f);
+                            vibroBtn.setText(AppStrings.t(SettingsActivity.this, "Flash"));
+                            vibroBtn.setStyle(3);
+                        }
+                    });
+                    return;
+                }
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        final boolean installed = SettingsActivity.this.isModuleInstalledSync(SettingsActivity.MODULE_DIR_VIBRO_PATCH);
+                        SettingsActivity.this.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                vibroInstalled[0] = installed;
+                                SettingsActivity.this.mVibroPatchLockHintView.setVisibility(SettingsActivity.VIEW_SEARCH_BAR);
+                                vibroBtn.setEnabled(true);
+                                vibroBtn.setAlpha(1.0f);
+                                vibroBadge.setVisibility(0);
+                                if (installed) {
+                                    vibroBadge.setText(AppStrings.t(SettingsActivity.this, "Active"));
+                                    vibroBadge.setTextColor(SettingsActivity.COLOR_TEXT_ACTIVE);
+                                    vibroBadge.setBackground(vibroGreenBg);
+                                    vibroBtn.setText(AppStrings.t(SettingsActivity.this, "Delete"));
+                                    vibroBtn.setStyle(4);
+                                } else {
+                                    vibroBadge.setText(AppStrings.t(SettingsActivity.this, "Inactive"));
+                                    vibroBadge.setTextColor(SettingsActivity.COLOR_TEXT_INACTIVE);
+                                    vibroBadge.setBackground(vibroRedBg);
+                                    vibroBtn.setText(AppStrings.t(SettingsActivity.this, "Flash"));
+                                    vibroBtn.setStyle(3);
+                                }
+                                vibroBadge.requestLayout();
+                            }
+                        });
+                    }
+                }).start();
+            }
+        };
+        this.mRefreshVibroPatchState = refreshVibro;
+        if (!vibroRestricted) {
+            vibroBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (!SettingsActivity.this.mHasRootAccess) {
+                        SettingsActivity.this.playInvalidShakeAnimation(vibroPanelCard);
+                        Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "Root access required to manage modules"), 0).show();
+                    } else if (!vibroBusy[0]) {
+                        if (vibroInstalled[0]) {
+                            SettingsActivity.this.showDeleteModuleConfirmation(AppStrings.t(SettingsActivity.this, "Delete Vibration Patch?"), AppStrings.t(SettingsActivity.this, "Are you sure you want to delete the Klimt Vibration patch module? A reboot will be required to revert changes."), new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (!vibroBusy[0]) {
+                                        vibroBusy[0] = true;
+                                        SettingsActivity.this.playModuleButtonMorphAnimation(vibroBtn, vibroBadge, false, new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                vibroBtn.setText(AppStrings.t(SettingsActivity.this, "Flash"));
+                                                vibroBadge.setText(AppStrings.t(SettingsActivity.this, "Inactive"));
+                                            }
+                                        });
+                                        new Thread(new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                final boolean uninst = SettingsActivity.this.uninstallBundledVibroPatchModule();
+                                                final boolean gone = !SettingsActivity.this.isModuleInstalledSync(SettingsActivity.MODULE_DIR_VIBRO_PATCH);
+                                                SettingsActivity.this.runOnUiThread(new Runnable() {
+                                                    @Override
+                                                    public void run() {
+                                                        vibroBusy[0] = false;
+                                                        if (uninst || gone) {
+                                                            vibroInstalled[0] = false;
+                                                        }
+                                                        refreshVibro.run();
+                                                    }
+                                                });
+                                            }
+                                        }).start();
+                                    }
+                                }
+                            });
+                            return;
+                        }
+                        vibroBusy[0] = true;
+                        SettingsActivity.this.playModuleButtonMorphAnimation(vibroBtn, vibroBadge, true, new Runnable() {
+                            @Override
+                            public void run() {
+                                vibroBtn.setText(AppStrings.t(SettingsActivity.this, "Delete"));
+                                vibroBadge.setText(AppStrings.t(SettingsActivity.this, "Active"));
+                            }
+                        });
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                final boolean ok = SettingsActivity.this.installBundledVibroPatchModule() || SettingsActivity.this.isModuleInstalledSync(SettingsActivity.MODULE_DIR_VIBRO_PATCH);
+                                SettingsActivity.this.runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        vibroBusy[0] = false;
+                                        if (ok) {
+                                            vibroInstalled[0] = true;
+                                            SettingsActivity.this.showRebootFab();
+                                        }
+                                        refreshVibro.run();
+                                    }
+                                });
+                            }
+                        }).start();
+                    }
+                }
+            });
+        }
+        refreshVibro.run();
         linearLayout10.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 1.0f));
         final ColorOsGlassButton colorOsGlassButton = new ColorOsGlassButton(this, 1, 27.0f, 28);
         colorOsGlassButton.setIconTint(-1);
@@ -8243,11 +8499,11 @@ public class SettingsActivity extends Activity {
         layoutParams.gravity = 1;
         layoutParams.topMargin = dp(20.0f);
         linearLayout.addView(imageView, layoutParams);
-        String str3 = "5.0.2";
+        String str3 = "5.0.3";
         long longVersionCode = 10;
         try {
             PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-            str3 = packageInfo.versionName != null ? packageInfo.versionName : "5.0.2";
+            str3 = packageInfo.versionName != null ? packageInfo.versionName : "5.0.3";
             longVersionCode = Build.VERSION.SDK_INT >= 28 ? packageInfo.getLongVersionCode() : packageInfo.versionCode;
         } catch (Throwable th) {
         }
@@ -9495,7 +9751,7 @@ public class SettingsActivity extends Activity {
             content.setElevation(dp(30.0f));
         }
 
-        String currentVerName = "5.0.2";
+        String currentVerName = "5.0.3";
         long currentVerCode = 10;
         try {
             PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
@@ -10898,7 +11154,7 @@ public class SettingsActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void showCameraPage() {
-        if (this.mIsKlimtDevice) {
+        if (this.mIsKlimtDevice && this.mIsCameraVersionValid) {
             this.mCurrentView = 1;
             PredictiveBackLayout predictiveBackLayout = new PredictiveBackLayout(this, new Runnable() { // from class: dev.openklimt.SettingsActivity.116
                 @Override // java.lang.Runnable
@@ -11064,6 +11320,14 @@ public class SettingsActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public boolean uninstallBundledTorchFixModule() {
         return uninstallBundledModule(MODULE_ID_FLASHLIGHT);
+    }
+
+    public boolean installBundledVibroPatchModule() {
+        return installBundledModule(ASSET_VIBRO_PATCH_ZIP, MODULE_ID_VIBRO_PATCH);
+    }
+
+    public boolean uninstallBundledVibroPatchModule() {
+        return uninstallBundledModule(MODULE_ID_VIBRO_PATCH);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
