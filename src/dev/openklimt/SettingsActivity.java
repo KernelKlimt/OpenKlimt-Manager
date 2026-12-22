@@ -8252,7 +8252,7 @@ public class SettingsActivity extends Activity {
         } catch (Throwable th) {
         }
         TextView textView = new TextView(this);
-        textView.setText("v" + str3 + " (Build " + longVersionCode + " | 14.12.2026)");
+        textView.setText("v" + str3 + " (Build " + longVersionCode + " | 23.12.2026)");
         textView.setTextSize(2, 13.0f);
         textView.setTextColor(COLOR_TEXT_SECONDARY);
         textView.setGravity(17);
