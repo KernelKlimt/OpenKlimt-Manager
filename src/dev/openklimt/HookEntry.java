@@ -298,7 +298,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             Object moduleFromZoomMgr = getModuleFromZoomMgr(obj);
             if (moduleFromZoomMgr != null) {
                 int iIntValue = ((Integer) XposedHelpers.callMethod(moduleFromZoomMgr, "getActualCameraId", new Object[0])).intValue();
-                Object objCallStaticMethod = XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.f", obj.getClass().getClassLoader()), "V", new Object[0]);
+                Object objCallStaticMethod = XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.e", obj.getClass().getClassLoader()), "V", new Object[0]);
                 int iIntValue2 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod, "w", new Object[0])).intValue();
                 int iIntValue3 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod, "g", new Object[0])).intValue();
                 int iIntValue4 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod, "s", new Object[0])).intValue();
@@ -1141,7 +1141,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                 try {
                                     Object moduleFromZoomMgr = HookEntry.getModuleFromZoomMgr(obj);
                                     if (moduleFromZoomMgr != null) {
-                                        XposedHelpers.callStaticMethod(XposedHelpers.findClass("k9.l", classLoader), "V8", new Object[]{moduleFromZoomMgr, false});
+                                        XposedHelpers.callStaticMethod(XposedHelpers.findClass("k9.k", classLoader), "U8", new Object[]{moduleFromZoomMgr, false});
                                     }
                                 } catch (Throwable th5) {
                                 }
@@ -1168,7 +1168,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                     Object moduleFromZoomMgr = getModuleFromZoomMgr(obj);
                     if (moduleFromZoomMgr != null) {
                         int iIntValue = ((Integer) XposedHelpers.callMethod(moduleFromZoomMgr, "getActualCameraId", new Object[0])).intValue();
-                        int iIntValue2 = ((Integer) XposedHelpers.callMethod(XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.f", classLoader), "V", new Object[0]), "s", new Object[0])).intValue();
+                        int iIntValue2 = ((Integer) XposedHelpers.callMethod(XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.e", classLoader), "V", new Object[0]), "s", new Object[0])).intValue();
                         if (iIntValue2 == -1 || iIntValue != iIntValue2) {
                             z = false;
                         } else {
@@ -1191,7 +1191,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 }
                 try {
                     Object objCallStaticMethod = XposedHelpers.callStaticMethod(XposedHelpers.findClass("h2.a", classLoader), "j", new Object[0]);
-                    if (objCallStaticMethod != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod, "x", new Object[]{XposedHelpers.findClass("w2.t0", classLoader)})) != null) {
+                    if (objCallStaticMethod != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod, "x", new Object[]{XposedHelpers.findClass("w2.v0", classLoader)})) != null) {
                         XposedHelpers.callMethod(objCallMethod, "setComponentValue", new Object[]{162, "1.0"});
                     }
                 } catch (Throwable th3) {
@@ -1210,9 +1210,9 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                 Object moduleFromZoomMgr2 = HookEntry.getModuleFromZoomMgr(obj);
                                 if (moduleFromZoomMgr2 != null) {
                                     int iIntValue3 = ((Integer) XposedHelpers.callMethod(moduleFromZoomMgr2, "getActualCameraId", new Object[0])).intValue();
-                                    int iIntValue4 = ((Integer) XposedHelpers.callMethod(XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.f", classLoader), "V", new Object[0]), "s", new Object[0])).intValue();
+                                    int iIntValue4 = ((Integer) XposedHelpers.callMethod(XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.e", classLoader), "V", new Object[0]), "s", new Object[0])).intValue();
                                     if (iIntValue4 != -1 && iIntValue3 == iIntValue4) {
-                                        XposedHelpers.callStaticMethod(XposedHelpers.findClass("k9.l", classLoader), "V8", new Object[]{moduleFromZoomMgr2, false});
+                                        XposedHelpers.callStaticMethod(XposedHelpers.findClass("k9.k", classLoader), "U8", new Object[]{moduleFromZoomMgr2, false});
                                     }
                                 }
                             } catch (Throwable th5) {
@@ -1591,7 +1591,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             } catch (Throwable th7) {
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("com.android.camera.data.data.x", loadPackageParam.classLoader), "o1", new Object[]{new XC_MethodHook() { // from class: dev.openklimt.HookEntry.13
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("com.android.camera.data.data.w", loadPackageParam.classLoader), "o1", new Object[]{new XC_MethodHook() { // from class: dev.openklimt.HookEntry.13
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         XposedBridge.log("[KlimtCameraFix] Auto Stuck Detect: x.o1() called (KEY_OPEN_CAMERA_FAIL)! Resetting corrupted preferences.");
                         HookEntry.autoResetPreferences(HookEntry.sAppContext);
@@ -1632,7 +1632,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             } catch (Throwable th10) {
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("s2.q1", loadPackageParam.classLoader), "setComponentValue", new Object[]{Integer.TYPE, String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.16
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("s2.t1", loadPackageParam.classLoader), "setComponentValue", new Object[]{Integer.TYPE, String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.16
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         int iIntValue = ((Integer) methodHookParam.args[0]).intValue();
                         String str2 = (String) methodHookParam.args[1];
@@ -1683,10 +1683,10 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             }
             try {
                 Class clsFindClass2 = XposedHelpers.findClass("s2.h0", loadPackageParam.classLoader);
-                Class clsFindClass3 = XposedHelpers.findClass("s2.q1$a", loadPackageParam.classLoader);
-                Class clsFindClass4 = XposedHelpers.findClass("n9.f", loadPackageParam.classLoader);
+                Class clsFindClass3 = XposedHelpers.findClass("s2.t1$a", loadPackageParam.classLoader);
+                Class clsFindClass4 = XposedHelpers.findClass("n9.g", loadPackageParam.classLoader);
                 final Class clsFindClass5 = XposedHelpers.findClass("com.android.camera.data.data.E", loadPackageParam.classLoader);
-                XposedHelpers.findAndHookMethod(clsFindClass2, "J", new Object[]{Integer.TYPE, Integer.TYPE, clsFindClass4, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.19
+                XposedHelpers.findAndHookMethod(clsFindClass2, "K", new Object[]{Integer.TYPE, Integer.TYPE, clsFindClass4, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.19
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         int iIntValue = ((Integer) methodHookParam.args[0]).intValue();
                         int iIntValue2 = ((Integer) methodHookParam.args[1]).intValue();
@@ -1764,7 +1764,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         }
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass2, "P", new Object[]{Integer.TYPE, Integer.TYPE, Integer.TYPE, clsFindClass4, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.23
+                XposedHelpers.findAndHookMethod(clsFindClass2, "Q", new Object[]{Integer.TYPE, Integer.TYPE, Integer.TYPE, clsFindClass4, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.23
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         boolean zBooleanValue;
                         Object objCallStaticMethod;
@@ -1850,7 +1850,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                             Object objectField3 = XposedHelpers.getObjectField(obj, "c");
                             Object objCallMethod = XposedHelpers.callMethod(obj, "getComponentValue", new Object[]{methodHookParam.args[0]});
                             String string = objCallMethod != null ? objCallMethod.toString() : "6";
-                            Class clsFindClass6 = XposedHelpers.findClass("s2.q1", loadPackageParam.classLoader);
+                            Class clsFindClass6 = XposedHelpers.findClass("s2.t1", loadPackageParam.classLoader);
                             int iIntValue = ((Integer) XposedHelpers.callStaticMethod(clsFindClass6, "d", new Object[]{(Integer) XposedHelpers.callStaticMethod(clsFindClass6, "e", new Object[]{string})})).intValue();
                             if (objectField != null && sparseBooleanArray2 != null && sparseBooleanArray != null) {
                                 XposedHelpers.callMethod(objectField, "m", new Object[]{sparseBooleanArray2, objectField3, sparseBooleanArray});
@@ -1931,8 +1931,8 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Failed to install Part 2 hooks: " + th13);
             }
             try {
-                Class clsFindClass7 = XposedHelpers.findClass("w2.t0", loadPackageParam.classLoader);
-                Class clsFindClass8 = XposedHelpers.findClass("Tl.d", loadPackageParam.classLoader);
+                Class clsFindClass7 = XposedHelpers.findClass("w2.v0", loadPackageParam.classLoader);
+                Class clsFindClass8 = XposedHelpers.findClass("Tl.c", loadPackageParam.classLoader);
                 XposedHelpers.findAndHookMethod(clsFindClass7, "x", new Object[]{Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.28
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (((Integer) methodHookParam.args[0]).intValue() == 163) {
@@ -2031,8 +2031,8 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Bug 5A failed (Vr.i): " + th15);
             }
             try {
-                Class clsFindClass10 = XposedHelpers.findClass("n9.f", loadPackageParam.classLoader);
-                final Class clsFindClass11 = XposedHelpers.findClass("x6.f", loadPackageParam.classLoader);
+                Class clsFindClass10 = XposedHelpers.findClass("n9.g", loadPackageParam.classLoader);
+                final Class clsFindClass11 = XposedHelpers.findClass("x6.e", loadPackageParam.classLoader);
                 XposedHelpers.findAndHookMethod(clsFindClass10, "C", new Object[]{new XC_MethodHook() { // from class: dev.openklimt.HookEntry.37
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         int iIntValue;
@@ -2070,10 +2070,10 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Bug 5B failed (n9.f.C): " + th16);
             }
             try {
-                final Class clsFindClass12 = XposedHelpers.findClass("k9.l", loadPackageParam.classLoader);
+                final Class clsFindClass12 = XposedHelpers.findClass("k9.k", loadPackageParam.classLoader);
                 Class clsFindClass13 = XposedHelpers.findClass("com.android.camera.module.X", loadPackageParam.classLoader);
-                final Class clsFindClass14 = XposedHelpers.findClass("x6.f", loadPackageParam.classLoader);
-                XposedHelpers.findAndHookMethod(clsFindClass12, "G7", new Object[]{Float.TYPE, Float.TYPE, clsFindClass13, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.38
+                final Class clsFindClass14 = XposedHelpers.findClass("x6.e", loadPackageParam.classLoader);
+                XposedHelpers.findAndHookMethod(clsFindClass12, "F7", new Object[]{Float.TYPE, Float.TYPE, clsFindClass13, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.38
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         int iIntValue;
                         WeakReference unused = HookEntry.sLastZoomManager = new WeakReference(methodHookParam.thisObject);
@@ -2146,11 +2146,11 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                     int iIntValue3 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod, "s", new Object[0])).intValue();
                                     if (iIntValue == iIntValue3 && fFloatValue >= 1.0f && fFloatValue < 4.99f) {
                                         XposedBridge.log("[KlimtCameraFix] Bug 5C: Forcing switch from 5x tele back to 1x/2x main lens (to=" + fFloatValue + ")");
-                                        XposedHelpers.callStaticMethod(clsFindClass12, "V8", new Object[]{obj, false});
+                                        XposedHelpers.callStaticMethod(clsFindClass12, "U8", new Object[]{obj, false});
                                         methodHookParam.setResult(true);
                                     } else if (iIntValue == iIntValue2 && fFloatValue >= 4.99f && iIntValue3 != -1) {
                                         XposedBridge.log("[KlimtCameraFix] Bug 5C: Forcing switch from main lens to 5x tele lens (to=" + fFloatValue + ")");
-                                        XposedHelpers.callStaticMethod(clsFindClass12, "V8", new Object[]{obj, false});
+                                        XposedHelpers.callStaticMethod(clsFindClass12, "U8", new Object[]{obj, false});
                                         methodHookParam.setResult(true);
                                     }
                                 }
@@ -2163,9 +2163,9 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Bug 5C failed (k9.l.G7): " + th17);
             }
             try {
-                final Class clsFindClass15 = XposedHelpers.findClass("k9.l", loadPackageParam.classLoader);
-                Class clsFindClass16 = XposedHelpers.findClass("l9.N", loadPackageParam.classLoader);
-                final Class clsFindClass17 = XposedHelpers.findClass("x6.f", loadPackageParam.classLoader);
+                final Class clsFindClass15 = XposedHelpers.findClass("k9.k", loadPackageParam.classLoader);
+                Class clsFindClass16 = XposedHelpers.findClass("l9.L", loadPackageParam.classLoader);
+                final Class clsFindClass17 = XposedHelpers.findClass("x6.e", loadPackageParam.classLoader);
                 XC_MethodHook xC_MethodHook2 = new XC_MethodHook() { // from class: dev.openklimt.HookEntry.39
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         Object moduleFromZoomMgr;
@@ -2235,7 +2235,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                         if (iIntValue == iIntValue3 && fFloatValue < 4.99f) {
                                             if (intField != 162 || fFloatValue >= 1.0f || !HookEntry.isRestrictedVideoMode(loadPackageParam.classLoader)) {
                                                 XposedBridge.log("[KlimtCameraFix] Bug 5D: O8 returned false on tele (" + iIntValue3 + ") at to=" + fFloatValue + ", forcing V8 lens switch!");
-                                                XposedHelpers.callStaticMethod(clsFindClass15, "V8", new Object[]{moduleFromZoomMgr, false});
+                                                XposedHelpers.callStaticMethod(clsFindClass15, "U8", new Object[]{moduleFromZoomMgr, false});
                                                 methodHookParam.setResult(true);
                                                 return;
                                             }
@@ -2246,7 +2246,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                         }
                                         if (intField != 162 || !HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader)) {
                                             XposedBridge.log("[KlimtCameraFix] Bug 5D: O8 returned false on main (" + iIntValue2 + ") at to=" + fFloatValue + ", forcing V8 lens switch!");
-                                            XposedHelpers.callStaticMethod(clsFindClass15, "V8", new Object[]{moduleFromZoomMgr, false});
+                                            XposedHelpers.callStaticMethod(clsFindClass15, "U8", new Object[]{moduleFromZoomMgr, false});
                                             methodHookParam.setResult(true);
                                         }
                                     }
@@ -2255,8 +2255,8 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         }
                     }
                 };
-                XposedHelpers.findAndHookMethod(clsFindClass15, "O8", new Object[]{Integer.TYPE, Float.TYPE, Float.TYPE, xC_MethodHook2});
-                XposedHelpers.findAndHookMethod(clsFindClass16, "O8", new Object[]{Integer.TYPE, Float.TYPE, Float.TYPE, xC_MethodHook2});
+                XposedHelpers.findAndHookMethod(clsFindClass15, "N8", new Object[]{Integer.TYPE, Float.TYPE, Float.TYPE, xC_MethodHook2});
+                XposedHelpers.findAndHookMethod(clsFindClass16, "N8", new Object[]{Integer.TYPE, Float.TYPE, Float.TYPE, xC_MethodHook2});
                 XposedBridge.log("[KlimtCameraFix] Bug 5D: Hooked k9.l.O8 and l9.N.O8 successfully");
             } catch (Throwable th18) {
                 XposedBridge.log("[KlimtCameraFix] Bug 5D failed (O8): " + th18);
@@ -2264,7 +2264,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             try {
                 Class clsFindClass18 = XposedHelpers.findClass("C2.c", loadPackageParam.classLoader);
                 final Class clsFindClass19 = XposedHelpers.findClass("com.android.camera.data.data.j", loadPackageParam.classLoader);
-                final Class clsFindClass20 = XposedHelpers.findClass("x6.f", loadPackageParam.classLoader);
+                final Class clsFindClass20 = XposedHelpers.findClass("x6.e", loadPackageParam.classLoader);
                 XC_MethodHook xC_MethodHook3 = new XC_MethodHook() { // from class: dev.openklimt.HookEntry.40
                     /* JADX WARN: Code duplicated, block: B:131:0x03ed A[PHI: r0
                       0x03ed: PHI (r0v58 float) = (r0v57 float), (r0v63 float), (r0v63 float), (r0v57 float) binds: [B:28:0x00f4, B:52:0x01e1, B:53:0x01e3, B:31:0x0101] A[DONT_GENERATE, DONT_INLINE]] */
@@ -2301,7 +2301,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                         }
                                         try {
                                             Object objCallStaticMethod2 = XposedHelpers.callStaticMethod(XposedHelpers.findClass("h2.a", loadPackageParam.classLoader), "j", new Object[0]);
-                                            if (objCallStaticMethod2 != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod2, "x", new Object[]{XposedHelpers.findClass("w2.t0", loadPackageParam.classLoader)})) != null) {
+                                            if (objCallStaticMethod2 != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod2, "x", new Object[]{XposedHelpers.findClass("w2.v0", loadPackageParam.classLoader)})) != null) {
                                                 XposedHelpers.callMethod(objCallMethod, "setComponentValue", new Object[]{162, "1.0"});
                                             }
                                             if (HookEntry.sLastZoomManager != null && (obj2 = HookEntry.sLastZoomManager.get()) != null) {
@@ -2330,7 +2330,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                                             if (objectField2 != null) {
                                                                 XposedHelpers.setFloatField(objectField2, "p", 1.0f);
                                                             }
-                                                            XposedHelpers.callStaticMethod(XposedHelpers.findClass("I4.W", loadPackageParam.classLoader), "pt", new Object[]{Float.valueOf(1.0f), 0});
+                                                            XposedHelpers.callStaticMethod(XposedHelpers.findClass("I4.c0", loadPackageParam.classLoader), "mt", new Object[]{Float.valueOf(1.0f), 0});
                                                             XposedHelpers.callMethod(obj3, "xd", new Object[]{0});
                                                             XposedHelpers.callMethod(obj3, "At", new Object[]{0, false});
                                                         }
@@ -2444,8 +2444,12 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Bug 5E failed (C2.c): " + th19);
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("s2.B0", loadPackageParam.classLoader), "setComponentValue", new Object[]{Integer.TYPE, String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.41
+                final Class clsB0Check = XposedHelpers.findClass("s2.B0", loadPackageParam.classLoader);
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("com.android.camera.data.data.c", loadPackageParam.classLoader), "setComponentValue", new Object[]{Integer.TYPE, String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.41
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                        if (!clsB0Check.isInstance(methodHookParam.thisObject)) {
+                            return;
+                        }
                         int iIntValue = ((Integer) methodHookParam.args[0]).intValue();
                         String str2 = (String) methodHookParam.args[1];
                         if ((iIntValue == 180 || iIntValue == 167) && "ultra".equals(str2) && HookEntry.isRestrictedProMode(loadPackageParam.classLoader)) {
@@ -2455,6 +2459,9 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                     }
 
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                        if (!clsB0Check.isInstance(methodHookParam.thisObject)) {
+                            return;
+                        }
                         HookEntry.enforceProModeAntiBug(loadPackageParam.classLoader);
                     }
                 }});
@@ -2601,7 +2608,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                             int iIntValue = ((Integer) methodHookParam.args[0]).intValue();
                             if (iIntValue == 163 || iIntValue == 162) {
                                 if (iIntValue == 162 && HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader)) {
-                                    methodHookParam.setResult(new float[]{1.0f, 2.0f, 3.0f});
+                                    methodHookParam.setResult(new float[]{1.0f, 2.5f, 5.0f});
                                     return;
                                 }
                                 if (iIntValue == 162 && HookEntry.isLensLockedDuringRecording(loadPackageParam.classLoader)) {
@@ -2673,7 +2680,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                             if (currentCameraMode == 162 && HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader)) {
                                 methodHookParam.args[2] = Boolean.FALSE;
                                 methodHookParam.args[3] = Boolean.FALSE;
-                                methodHookParam.args[0] = new float[]{1.0f, 2.0f, 3.0f};
+                                methodHookParam.args[0] = new float[]{1.0f, 2.5f, 5.0f};
                             } else if (currentCameraMode == 162 && HookEntry.isLensLockedDuringRecording(loadPackageParam.classLoader)) {
                                 methodHookParam.args[2] = Boolean.FALSE;
                                 methodHookParam.args[3] = Boolean.FALSE;
@@ -2697,7 +2704,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             }
             try {
                 final Class clsFindClass21 = XposedHelpers.findClass("com.android.camera.ui.zoom.ZoomRatioToggleView$f", loadPackageParam.classLoader);
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("I4.Y", loadPackageParam.classLoader), "a", new Object[]{Integer.TYPE, Boolean.TYPE, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.47
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("I4.e0", loadPackageParam.classLoader), "a", new Object[]{Integer.TYPE, Boolean.TYPE, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.47
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (HookEntry.isAdd10xButtonEnabled() && ((Integer) methodHookParam.args[0]).intValue() == 162) {
                             if (HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader) || HookEntry.isLensLockedDuringRecording(loadPackageParam.classLoader)) {
@@ -2716,7 +2723,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                 boolean unused = HookEntry.sIsVideoRecording = true;
                                 try {
                                     int iIntValue = ((Integer) XposedHelpers.callMethod(methodHookParam.thisObject, "getActualCameraId", new Object[0])).intValue();
-                                    Object objCallStaticMethod = XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.f", loadPackageParam.classLoader), "V", new Object[0]);
+                                    Object objCallStaticMethod = XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.e", loadPackageParam.classLoader), "V", new Object[0]);
                                     int iIntValue2 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod, "g", new Object[0])).intValue();
                                     int iIntValue3 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod, "l", new Object[0])).intValue();
                                     int iIntValue4 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod, "s", new Object[0])).intValue();
@@ -2769,7 +2776,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             } catch (Throwable th28) {
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Fl.u", loadPackageParam.classLoader), "b", new Object[]{Float.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.51
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Fl.v", loadPackageParam.classLoader), "b", new Object[]{Float.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.51
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (((Float) methodHookParam.args[0]).floatValue() < 1.0f) {
                             int currentCameraMode = HookEntry.getCurrentCameraMode(loadPackageParam.classLoader);
@@ -2798,7 +2805,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             } catch (Throwable th30) {
             }
             try {
-                Class clsFindClass22 = XposedHelpers.findClass("k9.l", loadPackageParam.classLoader);
+                Class clsFindClass22 = XposedHelpers.findClass("k9.k", loadPackageParam.classLoader);
                 XposedHelpers.findAndHookMethod(clsFindClass22, "E0", new Object[]{Float.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.53
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         WeakReference unused = HookEntry.sLastZoomManager = new WeakReference(methodHookParam.thisObject);
@@ -2814,7 +2821,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         }
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass22, "I9", new Object[]{Float.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.54
+                XposedHelpers.findAndHookMethod(clsFindClass22, "H9", new Object[]{Float.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.54
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (HookEntry.sIsAnimatingZoom) {
                             methodHookParam.setResult((Object) null);
@@ -2845,8 +2852,8 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Failed hooking k9.l.E0: " + th31);
             }
             try {
-                final Class clsFindClass23 = XposedHelpers.findClass("I4.W", loadPackageParam.classLoader);
-                XposedHelpers.findClass("I4.W$c", loadPackageParam.classLoader);
+                final Class clsFindClass23 = XposedHelpers.findClass("I4.c0", loadPackageParam.classLoader);
+                XposedHelpers.findClass("I4.c0$c", loadPackageParam.classLoader);
                 final Class clsFindClass24 = XposedHelpers.findClass("h2.a", loadPackageParam.classLoader);
                 final WeakReference[] weakReferenceArr = {null};
                 XposedHelpers.findAndHookMethod(clsFindClass23, "initView", new Object[]{View.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.56
@@ -2856,7 +2863,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                     }
                 }});
                 try {
-                    XposedHelpers.findAndHookMethod(clsFindClass23, "rt", new Object[]{XposedHelpers.findClass("com.android.camera.ui.zoom.ZoomRatioToggleView$f", loadPackageParam.classLoader), Boolean.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.57
+                    XposedHelpers.findAndHookMethod(clsFindClass23, "lt", new Object[]{XposedHelpers.findClass("com.android.camera.ui.zoom.ZoomRatioToggleView$f", loadPackageParam.classLoader), Boolean.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.57
                         protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                             Object objCallMethod;
                             Object obj = methodHookParam.thisObject;
@@ -2877,7 +2884,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                 }
                                 try {
                                     Object objCallStaticMethod = XposedHelpers.callStaticMethod(clsFindClass24, "j", new Object[0]);
-                                    if (objCallStaticMethod != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod, "x", new Object[]{XposedHelpers.findClass("w2.t0", loadPackageParam.classLoader)})) != null) {
+                                    if (objCallStaticMethod != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod, "x", new Object[]{XposedHelpers.findClass("w2.v0", loadPackageParam.classLoader)})) != null) {
                                         XposedHelpers.callMethod(objCallMethod, "setComponentValue", new Object[]{162, "1.0"});
                                     }
                                 } catch (Throwable th34) {
@@ -2897,7 +2904,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                     if (objectField != null) {
                                         XposedHelpers.setFloatField(objectField, "p", 1.0f);
                                     }
-                                    XposedHelpers.callStaticMethod(clsFindClass23, "pt", new Object[]{Float.valueOf(1.0f), 0});
+                                    XposedHelpers.callStaticMethod(clsFindClass23, "mt", new Object[]{Float.valueOf(1.0f), 0});
                                     if (HookEntry.sLastZoomManager != null) {
                                         obj = HookEntry.sLastZoomManager.get();
                                     } else {
@@ -2908,8 +2915,8 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                         XposedHelpers.callMethod(obj, "setZoomRatio", new Object[]{Float.valueOf(1.0f)});
                                         XposedHelpers.callMethod(obj, "h0", new Object[0]);
                                     }
-                                    XposedHelpers.callMethod(obj2, "xd", new Object[]{0});
-                                    XposedHelpers.callMethod(obj2, "At", new Object[]{0, false});
+                                    XposedHelpers.callMethod(obj2, "wd", new Object[]{0});
+                                    XposedHelpers.callMethod(obj2, "xt", new Object[]{0, false});
                                 } catch (Throwable th32) {
                                 } finally {
                                     boolean unused3 = HookEntry.sIsFinalizingZoom = false;
@@ -2919,7 +2926,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                     }});
                 } catch (Throwable th32) {
                 }
-                XposedHelpers.findAndHookMethod(clsFindClass23, "pt", new Object[]{Float.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.58
+                XposedHelpers.findAndHookMethod(clsFindClass23, "mt", new Object[]{Float.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.58
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (!HookEntry.sIsAnimatingZoom && !HookEntry.sIsFinalizingZoom && HookEntry.isSmoothPreviewZoomEnabled()) {
                             float fFloatValue = ((Float) methodHookParam.args[0]).floatValue();
@@ -2955,7 +2962,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                         XposedHelpers.setIntField(obj, "Q", iIntValue);
                                     } catch (Throwable th35) {
                                     }
-                                    XposedHelpers.callMethod(obj, "st", new Object[]{Float.valueOf(floatField), Float.valueOf(fFloatValue)});
+                                    XposedHelpers.callMethod(obj, "pt", new Object[]{Float.valueOf(floatField), Float.valueOf(fFloatValue)});
                                     methodHookParam.setResult((Object) null);
                                 }
                             }
@@ -2986,9 +2993,9 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         }
                     }
                 };
-                XposedHelpers.findAndHookMethod(clsFindClass23, "jt", new Object[]{Integer.TYPE, Integer.TYPE, xC_MethodHook5});
-                XposedHelpers.findAndHookMethod(clsFindClass23, "ot", new Object[]{Float.TYPE, Integer.TYPE, xC_MethodHook5});
-                XposedHelpers.findAndHookMethod(clsFindClass23, "tt", new Object[]{Float.TYPE, Integer.TYPE, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.61
+                XposedHelpers.findAndHookMethod(clsFindClass23, "ft", new Object[]{Integer.TYPE, Integer.TYPE, xC_MethodHook5});
+                XposedHelpers.findAndHookMethod(clsFindClass23, "lt", new Object[]{Float.TYPE, Integer.TYPE, xC_MethodHook5});
+                XposedHelpers.findAndHookMethod(clsFindClass23, "qt", new Object[]{Float.TYPE, Integer.TYPE, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.61
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (HookEntry.isSmoothPreviewZoomEnabled()) {
                             Object obj = methodHookParam.thisObject;
@@ -3004,12 +3011,12 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                 XposedHelpers.setIntField(obj, "Q", iIntValue);
                             } catch (Throwable th34) {
                             }
-                            XposedHelpers.callMethod(obj, "st", new Object[]{Float.valueOf(floatField), Float.valueOf(fFloatValue)});
+                            XposedHelpers.callMethod(obj, "pt", new Object[]{Float.valueOf(floatField), Float.valueOf(fFloatValue)});
                             methodHookParam.setResult((Object) null);
                         }
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass23, "st", new Object[]{Float.TYPE, Float.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.62
+                XposedHelpers.findAndHookMethod(clsFindClass23, "pt", new Object[]{Float.TYPE, Float.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.62
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         int intField;
                         boolean zBooleanValue;
@@ -3063,7 +3070,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                         Object moduleFromZoomMgr = HookEntry.getModuleFromZoomMgr(obj);
                                         if (moduleFromZoomMgr != null) {
                                             int iIntValue = ((Integer) XposedHelpers.callMethod(moduleFromZoomMgr, "getActualCameraId", new Object[0])).intValue();
-                                            Object objCallStaticMethod2 = XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.f", loadPackageParam.classLoader), "V", new Object[0]);
+                                            Object objCallStaticMethod2 = XposedHelpers.callStaticMethod(XposedHelpers.findClass("x6.e", loadPackageParam.classLoader), "V", new Object[0]);
                                             int iIntValue2 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod2, "w", new Object[0])).intValue();
                                             int iIntValue3 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod2, "g", new Object[0])).intValue();
                                             int iIntValue4 = ((Integer) XposedHelpers.callMethod(objCallStaticMethod2, "s", new Object[0])).intValue();
@@ -3089,7 +3096,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                         XposedHelpers.setFloatField(objectField2, "p", fFloatValue2);
                                     }
                                     Object objCallStaticMethod3 = XposedHelpers.callStaticMethod(clsFindClass24, "j", new Object[0]);
-                                    if (objCallStaticMethod3 != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod3, "x", new Object[]{XposedHelpers.findClass("w2.t0", loadPackageParam.classLoader)})) != null && ((Boolean) XposedHelpers.callMethod(objCallMethod, "isSupportMode", new Object[]{Integer.valueOf(intField)})).booleanValue()) {
+                                    if (objCallStaticMethod3 != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod3, "x", new Object[]{XposedHelpers.findClass("w2.v0", loadPackageParam.classLoader)})) != null && ((Boolean) XposedHelpers.callMethod(objCallMethod, "isSupportMode", new Object[]{Integer.valueOf(intField)})).booleanValue()) {
                                         XposedHelpers.callMethod(objCallMethod, "setComponentValue", new Object[]{Integer.valueOf(intField), String.valueOf(fFloatValue2)});
                                     }
                                 } catch (Throwable th38) {
@@ -3098,7 +3105,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                 final boolean[] zArr = {false};
                                 final Class clsFindClassIfExists2 = XposedHelpers.findClassIfExists("com.android.camera.data.data.o", loadPackageParam.classLoader);
                                 try {
-                                    XposedHelpers.callStaticMethod(clsFindClass23, "gt", new Object[]{Boolean.TRUE});
+                                    XposedHelpers.callStaticMethod(clsFindClass23, "dt", new Object[]{Boolean.TRUE});
                                     if (clsFindClassIfExists2 != null) {
                                         XposedHelpers.callStaticMethod(clsFindClassIfExists2, "c1", new Object[]{Float.valueOf(fFloatValue2)});
                                     }
@@ -3135,7 +3142,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                                             XposedHelpers.callMethod(objCallMethod2, "updatePreferenceInWorkThread", new Object[]{new int[]{24, 111, 112}});
                                                         }
                                                     } else {
-                                                        XposedHelpers.callStaticMethod(clsFindClass23, "pt", new Object[]{Float.valueOf(fPow), Integer.valueOf(intField2)});
+                                                        XposedHelpers.callStaticMethod(clsFindClass23, "mt", new Object[]{Float.valueOf(fPow), Integer.valueOf(intField2)});
                                                     }
                                                     boolean unused5 = HookEntry.sIsAnimatingZoom = false;
                                                 } catch (Throwable th40) {
@@ -3152,7 +3159,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                     public void onAnimationCancel(Animator animator) {
                                         zArr[0] = true;
                                         try {
-                                            XposedHelpers.callStaticMethod(clsFindClass23, "gt", new Object[]{Boolean.FALSE});
+                                            XposedHelpers.callStaticMethod(clsFindClass23, "dt", new Object[]{Boolean.FALSE});
                                             if (clsFindClassIfExists2 != null) {
                                                 XposedHelpers.callStaticMethod(clsFindClassIfExists2, "c1", new Object[]{Float.valueOf(0.0f)});
                                             }
@@ -3175,14 +3182,14 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                                 if (obj4 != null) {
                                                     XposedHelpers.setFloatField(obj4, "l", f);
                                                 }
-                                                XposedHelpers.callStaticMethod(clsFindClass23, "pt", new Object[]{Float.valueOf(fFloatValue2), Integer.valueOf(intField2)});
-                                                XposedHelpers.callStaticMethod(clsFindClass23, "gt", new Object[]{Boolean.FALSE});
+                                                XposedHelpers.callStaticMethod(clsFindClass23, "mt", new Object[]{Float.valueOf(fFloatValue2), Integer.valueOf(intField2)});
+                                                XposedHelpers.callStaticMethod(clsFindClass23, "dt", new Object[]{Boolean.FALSE});
                                                 if (clsFindClassIfExists2 != null) {
                                                     XposedHelpers.callStaticMethod(clsFindClassIfExists2, "c1", new Object[]{Float.valueOf(0.0f)});
                                                 }
                                                 XposedHelpers.setFloatField(obj2, "l", fFloatValue2);
-                                                XposedHelpers.callMethod(obj2, "xd", new Object[]{Integer.valueOf(intField2)});
-                                                XposedHelpers.callMethod(obj2, "At", new Object[]{Integer.valueOf(intField2), Boolean.valueOf(((Boolean) XposedHelpers.callMethod(obj2, "bt", new Object[0])).booleanValue())});
+                                                XposedHelpers.callMethod(obj2, "wd", new Object[]{Integer.valueOf(intField2)});
+                                                XposedHelpers.callMethod(obj2, "xt", new Object[]{Integer.valueOf(intField2), Boolean.valueOf(((Boolean) XposedHelpers.callMethod(obj2, "Ys", new Object[0])).booleanValue())});
                                             } catch (Throwable th40) {
                                             } finally {
                                                 boolean unused5 = HookEntry.sIsFinalizingZoom = false;
@@ -3583,7 +3590,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[OpenKlimt] Failed hooking MVI Zoom2/ZoomPanel: " + th34);
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("I4.W", loadPackageParam.classLoader), "jt", new Object[]{Integer.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.75
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("I4.c0", loadPackageParam.classLoader), "ft", new Object[]{Integer.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.75
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (((Integer) methodHookParam.args[0]).intValue() == 0) {
                             int currentCameraMode = HookEntry.getCurrentCameraMode(loadPackageParam.classLoader);
@@ -3602,8 +3609,8 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Failed hooking I4.W.jt: " + th35);
             }
             try {
-                Class clsFindClass32 = XposedHelpers.findClass("t6.Z0", loadPackageParam.classLoader);
-                XposedHelpers.findAndHookMethod(clsFindClass32, "b5", new Object[]{Float.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.76
+                Class clsFindClass32 = XposedHelpers.findClass("t6.h1", loadPackageParam.classLoader);
+                XposedHelpers.findAndHookMethod(clsFindClass32, "Z4", new Object[]{Float.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.76
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (((Float) methodHookParam.args[0]).floatValue() < 1.0f) {
                             int currentCameraMode = HookEntry.getCurrentCameraMode(loadPackageParam.classLoader);
@@ -3617,7 +3624,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         }
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass32, "Q2", new Object[]{XposedHelpers.findClass("s2.B0", loadPackageParam.classLoader), Integer.TYPE, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.77
+                XposedHelpers.findAndHookMethod(clsFindClass32, "P2", new Object[]{XposedHelpers.findClass("s2.B0", loadPackageParam.classLoader), Integer.TYPE, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.77
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (((Integer) methodHookParam.args[1]).intValue() == 180 && HookEntry.isRestrictedProMode(loadPackageParam.classLoader) && "ultra".equals((String) XposedHelpers.callMethod(methodHookParam.args[0], "getComponentValue", new Object[]{180}))) {
                             HookEntry.showCustomToast(HookEntry.sAppContext, loadPackageParam.classLoader, HookEntry.TOAST_PRO_UW_RESTRICTED);
@@ -3631,9 +3638,9 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             }
             try {
                 Class clsFindClass33 = XposedHelpers.findClass("Ul.c", loadPackageParam.classLoader);
-                Class clsFindClass34 = XposedHelpers.findClass("Tl.d", loadPackageParam.classLoader);
-                Class clsFindClass35 = XposedHelpers.findClass("n9.f", loadPackageParam.classLoader);
-                Class clsFindClass36 = XposedHelpers.findClass("n9.g", loadPackageParam.classLoader);
+                Class clsFindClass34 = XposedHelpers.findClass("Tl.c", loadPackageParam.classLoader);
+                Class clsFindClass35 = XposedHelpers.findClass("n9.g", loadPackageParam.classLoader);
+                Class clsFindClass36 = XposedHelpers.findClass("n9.h", loadPackageParam.classLoader);
                 XposedHelpers.findAndHookMethod(clsFindClass33, "a", new Object[]{clsFindClass35, Float.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.78
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (((Integer) methodHookParam.args[2]).intValue() == 163 && HookEntry.isCustomPhotoZoomEnabled()) {
@@ -3699,7 +3706,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Failed to install Part 3A hooks: " + th37);
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Te.b", loadPackageParam.classLoader), "w", new Object[]{new XC_MethodHook() { // from class: dev.openklimt.HookEntry.82
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Te.c", loadPackageParam.classLoader), "w", new Object[]{new XC_MethodHook() { // from class: dev.openklimt.HookEntry.82
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (HookEntry.isCustomVideoZoomEnabled() && !HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader)) {
                             methodHookParam.setResult(String.valueOf(HookEntry.getCustomMaxVideoZoom() / 5.0f));
@@ -3709,7 +3716,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             } catch (Throwable th38) {
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Ul.h", loadPackageParam.classLoader), "a", new Object[]{XposedHelpers.findClass("n9.f", loadPackageParam.classLoader), Float.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.83
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Ul.h", loadPackageParam.classLoader), "a", new Object[]{XposedHelpers.findClass("n9.g", loadPackageParam.classLoader), Float.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.83
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         Range range;
                         if (((Integer) methodHookParam.args[2]).intValue() == 162 && (range = (Range) methodHookParam.getResult()) != null) {
@@ -3725,7 +3732,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             } catch (Throwable th39) {
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Tl.d", loadPackageParam.classLoader), "c", new Object[]{Float.TYPE, XposedHelpers.findClass("n9.f", loadPackageParam.classLoader), new XC_MethodHook() { // from class: dev.openklimt.HookEntry.84
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Tl.c", loadPackageParam.classLoader), "c", new Object[]{Float.TYPE, XposedHelpers.findClass("n9.g", loadPackageParam.classLoader), new XC_MethodHook() { // from class: dev.openklimt.HookEntry.84
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         Range range;
                         if (XposedHelpers.getIntField(methodHookParam.thisObject, "a") == 162 && (range = (Range) methodHookParam.getResult()) != null) {
@@ -3741,11 +3748,12 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             } catch (Throwable th40) {
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Bl.x", loadPackageParam.classLoader), "s", new Object[]{XposedHelpers.findClass("Bl.H", loadPackageParam.classLoader), new XC_MethodHook() { // from class: dev.openklimt.HookEntry.85
+                Class clsBlH = XposedHelpers.findClass("Bl.H", loadPackageParam.classLoader);
+                XC_MethodHook blRangeHook = new XC_MethodHook() { // from class: dev.openklimt.HookEntry.85
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         Range range;
                         Object obj = methodHookParam.args[0];
-                        if (obj != null && XposedHelpers.getIntField(obj, "f") == 162 && (range = (Range) methodHookParam.getResult()) != null) {
+                        if (obj != null && XposedHelpers.getIntField(obj, "c") == 162 && (range = (Range) methodHookParam.getResult()) != null) {
                             if (HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader)) {
                                 methodHookParam.setResult(new Range(Float.valueOf(Math.min(((Float) range.getLower()).floatValue(), 6.0f)), Float.valueOf(6.0f)));
                             } else if (HookEntry.isCustomVideoZoomEnabled() && ((Float) range.getUpper()).floatValue() >= 6.0f) {
@@ -3754,21 +3762,35 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                             }
                         }
                     }
-                }});
+                };
+                for (String blClsName : new String[]{"Bl.x", "Bl.s", "Bl.v"}) {
+                    Class blCls = XposedHelpers.findClassIfExists(blClsName, loadPackageParam.classLoader);
+                    if (blCls != null) {
+                        XposedHelpers.findAndHookMethod(blCls, "o", new Object[]{clsBlH, blRangeHook});
+                    }
+                }
             } catch (Throwable th41) {
             }
             try {
-                Class clsFindClass37 = XposedHelpers.findClass("k9.l", loadPackageParam.classLoader);
-                Class clsFindClass38 = XposedHelpers.findClass("l9.N", loadPackageParam.classLoader);
-                Class clsFindClass39 = XposedHelpers.findClass("n9.f", loadPackageParam.classLoader);
+                Class clsFindClass37 = XposedHelpers.findClass("k9.k", loadPackageParam.classLoader);
+                Class clsFindClass38 = XposedHelpers.findClass("l9.L", loadPackageParam.classLoader);
+                Class clsFindClass39 = XposedHelpers.findClass("n9.g", loadPackageParam.classLoader);
                 XC_MethodHook xC_MethodHook6 = new XC_MethodHook() { // from class: dev.openklimt.HookEntry.86
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         Range range;
-                        if (XposedHelpers.getIntField(methodHookParam.thisObject, "c") == 162 && HookEntry.isCustomVideoZoomEnabled() && !HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader) && (range = (Range) methodHookParam.getResult()) != null) {
+                        if (XposedHelpers.getIntField(methodHookParam.thisObject, "c") == 162 && (range = (Range) methodHookParam.getResult()) != null) {
                             float fFloatValue = ((Float) range.getUpper()).floatValue();
-                            float customMaxVideoZoom = fFloatValue >= 6.0f ? HookEntry.getCustomMaxVideoZoom() : HookEntry.getCustomMaxVideoZoom() / 5.0f;
-                            if (customMaxVideoZoom > fFloatValue) {
-                                methodHookParam.setResult(new Range((Float) range.getLower(), Float.valueOf(customMaxVideoZoom)));
+                            if (HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader)) {
+                                if (fFloatValue > 6.0f) {
+                                    methodHookParam.setResult(new Range(Float.valueOf(Math.min(((Float) range.getLower()).floatValue(), 6.0f)), Float.valueOf(6.0f)));
+                                }
+                                return;
+                            }
+                            if (HookEntry.isCustomVideoZoomEnabled()) {
+                                float customMaxVideoZoom = fFloatValue >= 6.0f ? HookEntry.getCustomMaxVideoZoom() : HookEntry.getCustomMaxVideoZoom() / 5.0f;
+                                if (customMaxVideoZoom > fFloatValue) {
+                                    methodHookParam.setResult(new Range((Float) range.getLower(), Float.valueOf(customMaxVideoZoom)));
+                                }
                             }
                         }
                     }
@@ -3781,7 +3803,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         }
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass37, "R4", new Object[]{Integer.TYPE, clsFindClass39, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.88
+                XposedHelpers.findAndHookMethod(clsFindClass37, "B4", new Object[]{Integer.TYPE, clsFindClass39, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.88
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         Range range;
                         if (((Integer) methodHookParam.args[0]).intValue() == 162 && HookEntry.isCustomVideoZoomEnabled() && !HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader) && (range = (Range) methodHookParam.getResult()) != null) {
@@ -3793,10 +3815,11 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         }
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass38, "p6", new Object[]{xC_MethodHook6});
-                XposedHelpers.findAndHookMethod(clsFindClass38, "q5", new Object[]{xC_MethodHook6});
-                XposedHelpers.findAndHookMethod(clsFindClass38, "h5", new Object[]{xC_MethodHook6});
-                XposedHelpers.findAndHookMethod(clsFindClass38, "E3", new Object[]{Float.TYPE, Float.TYPE, String.class, clsFindClass39, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.89
+                XposedHelpers.findAndHookMethod(clsFindClass38, "V5", new Object[]{xC_MethodHook6});
+                XposedHelpers.findAndHookMethod(clsFindClass38, "e6", new Object[]{xC_MethodHook6});
+                XposedHelpers.findAndHookMethod(clsFindClass38, "o5", new Object[]{xC_MethodHook6});
+                XposedHelpers.findAndHookMethod(clsFindClass38, "f5", new Object[]{xC_MethodHook6});
+                XposedHelpers.findAndHookMethod(clsFindClass38, "C3", new Object[]{Float.TYPE, Float.TYPE, String.class, clsFindClass39, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.89
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (XposedHelpers.getIntField(methodHookParam.thisObject, "c") == 162 && HookEntry.isCustomVideoZoomEnabled() && !HookEntry.isMainOnlyVideoMode(loadPackageParam.classLoader)) {
                             float fFloatValue = ((Float) methodHookParam.getResult()).floatValue();
@@ -3804,7 +3827,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         }
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass37, "E3", new Object[]{Float.TYPE, Float.TYPE, String.class, clsFindClass39, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.90
+                XposedHelpers.findAndHookMethod(clsFindClass37, "C3", new Object[]{Float.TYPE, Float.TYPE, String.class, clsFindClass39, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.90
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         int intField = XposedHelpers.getIntField(methodHookParam.thisObject, "c");
                         if (intField == 163 && HookEntry.isCustomPhotoZoomEnabled()) {
@@ -3821,10 +3844,10 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             }
             try {
                 Class clsFindClass40 = XposedHelpers.findClass("s2.h0", loadPackageParam.classLoader);
-                Class clsFindClass41 = XposedHelpers.findClass("s2.q1$a", loadPackageParam.classLoader);
-                Class clsFindClass42 = XposedHelpers.findClass("n9.f", loadPackageParam.classLoader);
+                Class clsFindClass41 = XposedHelpers.findClass("s2.t1$a", loadPackageParam.classLoader);
+                Class clsFindClass42 = XposedHelpers.findClass("n9.g", loadPackageParam.classLoader);
                 final Class clsFindClass43 = XposedHelpers.findClass("com.android.camera.data.data.E", loadPackageParam.classLoader);
-                final Class clsFindClass44 = XposedHelpers.findClass("s2.q1", loadPackageParam.classLoader);
+                final Class clsFindClass44 = XposedHelpers.findClass("s2.t1", loadPackageParam.classLoader);
                 XposedHelpers.findAndHookMethod(clsFindClass40, "C", new Object[]{clsFindClass41, ArrayList.class, Integer.TYPE, clsFindClass42, Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.91
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         Object obj = methodHookParam.args[3];
@@ -3835,10 +3858,10 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                 arrayList.add(1596);
                                 arrayList.add(2078);
                                 arrayList.add(2108);
-                                XposedHelpers.setObjectField(obj, "M3", arrayList);
+                                XposedHelpers.setObjectField(obj, "L3", arrayList);
                                 return;
                             }
-                            XposedHelpers.setObjectField(obj, "M3", new ArrayList());
+                            XposedHelpers.setObjectField(obj, "L3", new ArrayList());
                         }
                     }
 
@@ -3882,10 +3905,10 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                 arrayList.add(1596);
                                 arrayList.add(2078);
                                 arrayList.add(2108);
-                                XposedHelpers.setObjectField(obj, "M3", arrayList);
+                                XposedHelpers.setObjectField(obj, "L3", arrayList);
                                 return;
                             }
-                            XposedHelpers.setObjectField(obj, "M3", new ArrayList());
+                            XposedHelpers.setObjectField(obj, "L3", new ArrayList());
                         }
                     }
 
@@ -3912,12 +3935,12 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Part 6A failed: " + th43);
             }
             try {
-                Class clsFindClass45 = XposedHelpers.findClass("t6.W", loadPackageParam.classLoader);
+                Class clsFindClass45 = XposedHelpers.findClass("t6.d0", loadPackageParam.classLoader);
                 final Class clsFindClass46 = XposedHelpers.findClass("com.android.camera.data.data.E", loadPackageParam.classLoader);
                 final Class clsFindClass47 = XposedHelpers.findClass("h2.a", loadPackageParam.classLoader);
                 final Class clsFindClass48 = XposedHelpers.findClass("s2.h0", loadPackageParam.classLoader);
                 final Class clsFindClass49 = XposedHelpers.findClass("com.android.camera.data.data.j", loadPackageParam.classLoader);
-                XposedHelpers.findClass("k9.l", loadPackageParam.classLoader);
+                XposedHelpers.findClass("k9.k", loadPackageParam.classLoader);
                 final ThreadLocal<Boolean> threadLocal4 = new ThreadLocal<Boolean>() { // from class: dev.openklimt.HookEntry.93
                     /* JADX WARN: Can't rename method to resolve collision */
                     @Override // java.lang.ThreadLocal
@@ -3925,7 +3948,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         return false;
                     }
                 };
-                XposedHelpers.findAndHookMethod(clsFindClass45, "O8", new Object[]{String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.94
+                XposedHelpers.findAndHookMethod(clsFindClass45, "N8", new Object[]{String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.94
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (HookEntry.isFullShotSteadyEnabled()) {
                             String str2 = (String) methodHookParam.args[0];
@@ -4020,7 +4043,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                 boolean unused2 = HookEntry.sIsFinalizingZoom = true;
                                 try {
                                     Object objCallStaticMethod = XposedHelpers.callStaticMethod(clsFindClass47, "j", new Object[0]);
-                                    if (objCallStaticMethod != null && (objCallMethod2 = XposedHelpers.callMethod(objCallStaticMethod, "x", new Object[]{XposedHelpers.findClass("w2.t0", loadPackageParam.classLoader)})) != null) {
+                                    if (objCallStaticMethod != null && (objCallMethod2 = XposedHelpers.callMethod(objCallStaticMethod, "x", new Object[]{XposedHelpers.findClass("w2.v0", loadPackageParam.classLoader)})) != null) {
                                         XposedHelpers.callMethod(objCallMethod2, "setComponentValue", new Object[]{162, "1.0"});
                                     }
                                     if (HookEntry.sLastWObj != null) {
@@ -4034,7 +4057,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                         if (objectField != null) {
                                             XposedHelpers.setFloatField(objectField, "p", 1.0f);
                                         }
-                                        XposedHelpers.callStaticMethod(XposedHelpers.findClass("I4.W", loadPackageParam.classLoader), "pt", new Object[]{Float.valueOf(1.0f), 0});
+                                        XposedHelpers.callStaticMethod(XposedHelpers.findClass("I4.c0", loadPackageParam.classLoader), "mt", new Object[]{Float.valueOf(1.0f), 0});
                                         XposedHelpers.callMethod(obj, "xd", new Object[]{0});
                                         XposedHelpers.callMethod(obj, "At", new Object[]{0, false});
                                     }
@@ -4058,7 +4081,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                                     if (((Float) XposedHelpers.callStaticMethod(clsFindClass49, "O", new Object[]{162})).floatValue() < 1.0f) {
                                         HookEntry.showCustomToast(HookEntry.sAppContext, loadPackageParam.classLoader, HookEntry.TOAST_VIDEO_UW_RESTRICTED);
                                         Object objCallStaticMethod2 = XposedHelpers.callStaticMethod(clsFindClass47, "j", new Object[0]);
-                                        if (objCallStaticMethod2 != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod2, "x", new Object[]{XposedHelpers.findClass("w2.t0", loadPackageParam.classLoader)})) != null) {
+                                        if (objCallStaticMethod2 != null && (objCallMethod = XposedHelpers.callMethod(objCallStaticMethod2, "x", new Object[]{XposedHelpers.findClass("w2.v0", loadPackageParam.classLoader)})) != null) {
                                             XposedHelpers.callMethod(objCallMethod, "setComponentValue", new Object[]{162, "1.0"});
                                         }
                                     }
@@ -4081,7 +4104,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         HookEntry.enforceProModeAntiBug(loadPackageParam.classLoader);
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass45, "Pe", new Object[]{String.class, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.97
+                XposedHelpers.findAndHookMethod(clsFindClass45, "Oe", new Object[]{String.class, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.97
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if ("super_eis_mutex".equals((String) methodHookParam.args[0]) && Boolean.TRUE.equals(threadLocal4.get())) {
                             methodHookParam.setResult((Object) null);
@@ -4094,7 +4117,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             }
             try {
                 try {
-                    XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Te.b", loadPackageParam.classLoader), "X", new Object[]{String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.98
+                    XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Te.c", loadPackageParam.classLoader), "X", new Object[]{String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.98
                         protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                             String watermarkModelSeries = HookEntry.getWatermarkModelSeries();
                             if (watermarkModelSeries != null) {
@@ -4157,7 +4180,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Failed hooking Mu.a$a.a for watermark: " + th50);
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("com.xiaomi.cam.watermark.a", loadPackageParam.classLoader), "J0", new Object[]{String.class, String.class, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.103
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("com.xiaomi.cam.watermark.a", loadPackageParam.classLoader), "K0", new Object[]{String.class, String.class, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.103
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         String watermarkModelSeries = HookEntry.getWatermarkModelSeries();
                         if (watermarkModelSeries != null) {
@@ -4170,7 +4193,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             XposedBridge.log("[KlimtCameraFix] Part 8: Hooked watermark model pipeline (Te.b, kv.a, Fs.m, Mu.a, SystemProperties)");
             try {
                 try {
-                    Class clsFindClass50 = XposedHelpers.findClass("Rg.M", loadPackageParam.classLoader);
+                    Class clsFindClass50 = XposedHelpers.findClass("Rg.O", loadPackageParam.classLoader);
                     XposedHelpers.findAndHookMethod(clsFindClass50, "g", new Object[]{new XC_MethodHook() { // from class: dev.openklimt.HookEntry.104
                         protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                             if (HookEntry.isWatermarkAlwaysOnEnabled()) {
@@ -4211,7 +4234,8 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Failed hooking Zh.d: " + th54);
             }
             try {
-                Class clsFindClass52 = XposedHelpers.findClass("u2.h", loadPackageParam.classLoader);
+                final Class clsFindClass52 = XposedHelpers.findClass("u2.h", loadPackageParam.classLoader);
+                Class clsDataC = XposedHelpers.findClass("com.android.camera.data.data.c", loadPackageParam.classLoader);
                 XposedHelpers.findAndHookMethod(clsFindClass52, "getDefaultValue", new Object[]{Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.108
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (HookEntry.isWatermarkAlwaysOnEnabled()) {
@@ -4219,16 +4243,16 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                         }
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass52, "getComponentValue", new Object[]{Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.109
+                XposedHelpers.findAndHookMethod(clsDataC, "getComponentValue", new Object[]{Integer.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.109
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
-                        if (HookEntry.isWatermarkAlwaysOnEnabled()) {
+                        if (clsFindClass52.isInstance(methodHookParam.thisObject) && HookEntry.isWatermarkAlwaysOnEnabled()) {
                             methodHookParam.setResult("true");
                         }
                     }
                 }});
-                XposedHelpers.findAndHookMethod(clsFindClass52, "setComponentValue", new Object[]{Integer.TYPE, String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.110
+                XposedHelpers.findAndHookMethod(clsDataC, "setComponentValue", new Object[]{Integer.TYPE, String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.110
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
-                        if (HookEntry.isWatermarkAlwaysOnEnabled()) {
+                        if (clsFindClass52.isInstance(methodHookParam.thisObject) && HookEntry.isWatermarkAlwaysOnEnabled()) {
                             methodHookParam.args[1] = "true";
                         }
                     }
@@ -4254,7 +4278,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Failed hooking data.data.j watermark: " + th57);
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("n9.k0", loadPackageParam.classLoader), "p1", new Object[]{CaptureRequest.Builder.class, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.112
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("n9.k0", loadPackageParam.classLoader), "o1", new Object[]{CaptureRequest.Builder.class, Boolean.TYPE, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.112
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         if (HookEntry.isWatermarkAlwaysOnEnabled()) {
                             methodHookParam.args[1] = true;
@@ -4301,7 +4325,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[KlimtCameraFix] Failed hooking CaptureRequest.Builder for 10x+ Sharpness Boost: " + th59);
             }
             try {
-                Class clsFindClass55 = XposedHelpers.findClass("Rg.Z", loadPackageParam.classLoader);
+                Class clsFindClass55 = XposedHelpers.findClass("Rg.b0", loadPackageParam.classLoader);
                 XposedHelpers.findAndHookMethod(clsFindClass55, "w", new Object[]{String.class, new XC_MethodHook() { // from class: dev.openklimt.HookEntry.115
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         String str3 = (String) methodHookParam.args[0];
@@ -4330,7 +4354,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[OpenKlimt] Failed hooking Rg.Z for watermark background: " + th60);
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("Rg.J", loadPackageParam.classLoader), "invoke", new Object[]{new XC_MethodHook() { // from class: dev.openklimt.HookEntry.118
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("com.xiaomi.cam.watermark.a", loadPackageParam.classLoader), "N", new Object[]{new XC_MethodHook() { // from class: dev.openklimt.HookEntry.118
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         Object result;
                         String savedWatermarkFrameBackground = HookEntry.getSavedWatermarkFrameBackground();
@@ -4346,7 +4370,7 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
                 XposedBridge.log("[OpenKlimt] Failed hooking Rg.J for watermark background: " + th61);
             }
             try {
-                Class clsFindClass56 = XposedHelpers.findClass("com.android.camera.data.data.x", loadPackageParam.classLoader);
+                Class clsFindClass56 = XposedHelpers.findClass("com.android.camera.data.data.w", loadPackageParam.classLoader);
                 XposedHelpers.findAndHookMethod(clsFindClass56, "O0", new Object[]{new XC_MethodHook() { // from class: dev.openklimt.HookEntry.119
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
                         String savedWatermarkFrameBackground = HookEntry.getSavedWatermarkFrameBackground();

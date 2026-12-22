@@ -342,7 +342,7 @@ public class SystemHapticsHook {
 
     private static void hookCamera(ClassLoader classLoader) {
         try {
-            Class clsFindClassIfExists = XposedHelpers.findClassIfExists("cs.d", classLoader);
+            Class clsFindClassIfExists = XposedHelpers.findClassIfExists("cs.e", classLoader);
             if (clsFindClassIfExists != null) {
                 XposedBridge.hookAllMethods(clsFindClassIfExists, "s", new XC_MethodHook() { // from class: dev.openklimt.haptics.SystemHapticsHook.7
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
@@ -404,7 +404,7 @@ public class SystemHapticsHook {
                         }
                     }
                 });
-                XposedBridge.log("[OpenKlimt-Haptics] Hooked Xiaomi Camera VibratorContext (cs.d)");
+                XposedBridge.log("[OpenKlimt-Haptics] Hooked Xiaomi Camera VibratorContext (cs.e)");
             }
             Class clsFindClassIfExists2 = XposedHelpers.findClassIfExists("o6.v", classLoader);
             if (clsFindClassIfExists2 != null) {

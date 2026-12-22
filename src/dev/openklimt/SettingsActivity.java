@@ -5114,7 +5114,7 @@ public class SettingsActivity extends Activity {
                     File file = new File(SettingsActivity.this.getFilesDir(), "unstick.sh");
                     try {
                         FileOutputStream fileOutputStream = new FileOutputStream(file);
-                        fileOutputStream.write("#!/system/bin/sh\nset -x\n/system/bin/am force-stop com.android.camera\n/system/bin/killall -9 com.android.camera 2>/dev/null\nfor f in /data/user/0/com.android.camera/shared_prefs/camera_settings*.xml; do\n    [ -f \"$f\" ] || continue\n    sed -i 's|<string name=\"pref_camera_pro_video_quality\">.*</string>|<string name=\"pref_camera_pro_video_quality\">6,60</string>|g' \"$f\"\n    sed -i 's|<string name=\"pref_video_quality_key\">.*</string>|<string name=\"pref_video_quality_key\">6,60</string>|g' \"$f\"\n    sed -i 's|<string name=\"pref_camera_hsr_value_key\">.*</string>|<string name=\"pref_camera_hsr_value_key\">60</string>|g' \"$f\"\n    sed -i 's|<string name=\"pref_camera_hsr_value_key_u\">.*</string>|<string name=\"pref_camera_hsr_value_key_u\">60</string>|g' \"$f\"\n    sed -i 's|<string name=\"pref_camera_super_night_video_quality\">.*</string>|<string name=\"pref_camera_super_night_video_quality\">6,30</string>|g' \"$f\"\n    sed -i 's|<boolean name=\"pref_camera_pro_mode_movie_solid_key\" value=\"[^\"]*\" */>|<boolean name=\"pref_camera_pro_mode_movie_solid_key\" value=\"false\" />|g' \"$f\"\n    sed -i 's|<string name=\"pref_camera_pro_video_lens\">.*</string>|<string name=\"pref_camera_pro_video_lens\">wide</string>|g' \"$f\"\ndone\nchown -R 10187:10187 /data/user/0/com.android.camera/shared_prefs/\nchmod -R 660 /data/user/0/com.android.camera/shared_prefs/*\nchmod 771 /data/user/0/com.android.camera/shared_prefs\nexit 0\n".getBytes("UTF-8"));
+                        fileOutputStream.write("#!/system/bin/sh\nset -x\n/system/bin/am force-stop com.android.camera\n/system/bin/killall -9 com.android.camera 2>/dev/null\nCAM_DIR=/data/user/0/com.android.camera\nCAM_UID=$(stat -c '%u' \"$CAM_DIR\" 2>/dev/null)\nCAM_CTX=$(ls -dZ \"$CAM_DIR\" 2>/dev/null | awk '{print $1}')\nfor f in \"$CAM_DIR\"/shared_prefs/camera_settings*.xml; do\n    [ -f \"$f\" ] || continue\n    sed -i 's|<string name=\"pref_camera_pro_video_quality\">.*</string>|<string name=\"pref_camera_pro_video_quality\">6,60</string>|g' \"$f\"\n    sed -i 's|<string name=\"pref_video_quality_key\">.*</string>|<string name=\"pref_video_quality_key\">6,60</string>|g' \"$f\"\n    sed -i 's|<string name=\"pref_camera_hsr_value_key\">.*</string>|<string name=\"pref_camera_hsr_value_key\">60</string>|g' \"$f\"\n    sed -i 's|<string name=\"pref_camera_hsr_value_key_u\">.*</string>|<string name=\"pref_camera_hsr_value_key_u\">60</string>|g' \"$f\"\n    sed -i 's|<string name=\"pref_camera_super_night_video_quality\">.*</string>|<string name=\"pref_camera_super_night_video_quality\">6,30</string>|g' \"$f\"\n    sed -i 's|<boolean name=\"pref_camera_pro_mode_movie_solid_key\" value=\"[^\"]*\" */>|<boolean name=\"pref_camera_pro_mode_movie_solid_key\" value=\"false\" />|g' \"$f\"\n    sed -i 's|<string name=\"pref_camera_pro_video_lens\">.*</string>|<string name=\"pref_camera_pro_video_lens\">wide</string>|g' \"$f\"\ndone\nif [ -n \"$CAM_UID\" ]; then chown -R \"$CAM_UID:$CAM_UID\" \"$CAM_DIR/shared_prefs/\"; fi\nif [ -n \"$CAM_CTX\" ]; then chcon -R \"$CAM_CTX\" \"$CAM_DIR/shared_prefs/\"; fi\nchmod -R 660 \"$CAM_DIR\"/shared_prefs/*\nchmod 771 \"$CAM_DIR/shared_prefs\"\nexit 0\n".getBytes("UTF-8"));
                         fileOutputStream.flush();
                         fileOutputStream.close();
                         file.setReadable(true, false);
@@ -8243,11 +8243,11 @@ public class SettingsActivity extends Activity {
         layoutParams.gravity = 1;
         layoutParams.topMargin = dp(20.0f);
         linearLayout.addView(imageView, layoutParams);
-        String str3 = "5.0.1";
+        String str3 = "5.0.2";
         long longVersionCode = 10;
         try {
             PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-            str3 = packageInfo.versionName != null ? packageInfo.versionName : "5.0.1";
+            str3 = packageInfo.versionName != null ? packageInfo.versionName : "5.0.2";
             longVersionCode = Build.VERSION.SDK_INT >= 28 ? packageInfo.getLongVersionCode() : packageInfo.versionCode;
         } catch (Throwable th) {
         }
@@ -9495,7 +9495,7 @@ public class SettingsActivity extends Activity {
             content.setElevation(dp(30.0f));
         }
 
-        String currentVerName = "5.0.1";
+        String currentVerName = "5.0.2";
         long currentVerCode = 10;
         try {
             PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
