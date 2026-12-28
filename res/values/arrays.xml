@@ -4,6 +4,7 @@
         <item>android</item>
         <item>system</item>
         <item>com.android.systemui</item>
+        <item>com.oplus.wallpapers</item>
         <item>com.android.camera</item>
         <item>com.android.settings</item>
         <item>com.oplus.gesture</item>

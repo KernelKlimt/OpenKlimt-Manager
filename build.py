@@ -5,8 +5,8 @@ HOME = os.environ["HOME"]
 ANDROID_JAR = f"{HOME}/usr/share/java/android.jar"
 API_JAR = os.path.join(ROOT, "libs", "api-82.jar")
 KEYSTORE = f"{HOME}/debug.keystore"
-OUT_APK = "/storage/emulated/0/OpenKlimt/Apks/OpenKlimt.apk"
-OUT_IDSIG = "/storage/emulated/0/OpenKlimt/OpenKlimt.apk.idsig"
+OUT_APK = "/storage/emulated/0/OpenKlimt/Apks/OpenKlimt_5.0.5.apk"
+OUT_IDSIG = "/storage/emulated/0/OpenKlimt/OpenKlimt_5.0.5.apk.idsig"
 
 BUILD = os.path.join(ROOT, "build")
 GEN = os.path.join(BUILD, "gen")
@@ -54,7 +54,12 @@ def build():
     print("Java compilation succeeded!")
 
     dex_path = os.path.join(DEX_DIR, "classes.dex")
-    run(["dx", "--dex", f"--output={dex_path}", CLASSES])
+    class_files = []
+    for dp, _, fns in os.walk(CLASSES):
+        for fn in fns:
+            if fn.endswith(".class"):
+                class_files.append(os.path.join(dp, fn))
+    run(["d8", "--min-api", "29", "--lib", ANDROID_JAR, "--output", DEX_DIR] + class_files)
     print("DEX generation succeeded!")
 
     so_path = os.path.join(ROOT, "jni", "arm64-v8a", "libopenklimt_engine.so")

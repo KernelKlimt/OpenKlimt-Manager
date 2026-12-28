@@ -1745,7 +1745,16 @@ public class SettingsActivity extends Activity {
                     applyViewBlur(view, fClamp04 > 0.02f ? fClamp04 * 6.0f : 0.0f);
                 }
                 if (!this.committed && !this.closing && SettingsActivity.this.mFloatingBottomBar != null && SettingsActivity.this.mFloatingBottomBar.getWidth() > 0 && SettingsActivity.this.mFloatingBottomBar.getHeight() > 0) {
-                    SettingsActivity.this.mFloatingBottomBar.setTabsStretch(Math.max(0.55f, (f14 - f13) / SettingsActivity.this.mFloatingBottomBar.getWidth()), 1.0f + (((iMax2 / SettingsActivity.this.mFloatingBottomBar.getHeight()) - 1.0f) * 0.22f), (((f10 + fPow) * 0.5f) - top) * 0.35f);
+                    if (this.pull > SettingsActivity.this.dp(2.0f)) {
+                        float barScaleX = Math.max(0.5f, SettingsActivity.this.mFloatingBottomBar.getScaleX());
+                        float barScaleY = Math.max(0.5f, SettingsActivity.this.mFloatingBottomBar.getScaleY());
+                        float targetSx = Math.max(0.72f, Math.min(1.0f, ((f14 - f13) / SettingsActivity.this.mFloatingBottomBar.getWidth()) / barScaleX));
+                        float targetSy = (1.0f + (((iMax2 / SettingsActivity.this.mFloatingBottomBar.getHeight()) - 1.0f) * 0.16f)) / barScaleY;
+                        targetSy = Math.max(0.92f, Math.min(1.12f, targetSy));
+                        SettingsActivity.this.mFloatingBottomBar.setTabsStretch(targetSx, targetSy, (((f10 + fPow) * 0.5f) - top) * 0.25f);
+                    } else {
+                        SettingsActivity.this.mFloatingBottomBar.setTabsStretch(1.0f, 1.0f, 0.0f);
+                    }
                 }
                 if (this.histGlass != null && this.histPanel != null) {
                     float f18 = this.histT - (this.upStretch * 0.85f);
@@ -1843,11 +1852,25 @@ public class SettingsActivity extends Activity {
 
         void cancelPull() {
             if (!this.committed) {
+                if (this.cancelAnim != null) {
+                    this.cancelAborted = true;
+                    this.cancelAnim.cancel();
+                    this.cancelAnim = null;
+                }
+                if (this.pull <= 0.5f) {
+                    this.pull = 0.0f;
+                    removeSelf();
+                    if (SettingsActivity.this.mFloatingBottomBar != null) {
+                        SettingsActivity.this.mFloatingBottomBar.setAlpha(1.0f);
+                        SettingsActivity.this.mFloatingBottomBar.setTabsStretch(1.0f, 1.0f, 0.0f);
+                    }
+                    return;
+                }
                 this.cancelAborted = false;
                 ValueAnimator valueAnimatorOfFloat = ValueAnimator.ofFloat(this.pull, 0.0f);
                 this.cancelAnim = valueAnimatorOfFloat;
-                valueAnimatorOfFloat.setDuration(420L);
-                valueAnimatorOfFloat.setInterpolator(new OvershootInterpolator(2.2f));
+                valueAnimatorOfFloat.setDuration(320L);
+                valueAnimatorOfFloat.setInterpolator(new DecelerateInterpolator(1.8f));
                 valueAnimatorOfFloat.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() { // from class: dev.openklimt.SettingsActivity.DockSearchMorph.17
                     @Override // android.animation.ValueAnimator.AnimatorUpdateListener
                     public void onAnimationUpdate(ValueAnimator valueAnimator) {
@@ -1860,9 +1883,11 @@ public class SettingsActivity extends Activity {
                     @Override // android.animation.AnimatorListenerAdapter, android.animation.Animator.AnimatorListener
                     public void onAnimationEnd(Animator animator) {
                         if (!DockSearchMorph.this.committed && !DockSearchMorph.this.cancelAborted) {
+                            DockSearchMorph.this.cancelAnim = null;
                             DockSearchMorph.this.removeSelf();
                             if (SettingsActivity.this.mFloatingBottomBar != null) {
                                 SettingsActivity.this.mFloatingBottomBar.setAlpha(1.0f);
+                                SettingsActivity.this.mFloatingBottomBar.setTabsStretch(1.0f, 1.0f, 0.0f);
                             }
                         }
                     }
@@ -1964,6 +1989,11 @@ public class SettingsActivity extends Activity {
         void commit(float f) {
             if (!this.committed) {
                 this.committed = true;
+                if (this.cancelAnim != null) {
+                    this.cancelAborted = true;
+                    this.cancelAnim.cancel();
+                    this.cancelAnim = null;
+                }
                 SettingsActivity settingsActivity = SettingsActivity.this;
                 if (Build.VERSION.SDK_INT >= 30) {
                 }
@@ -3572,7 +3602,7 @@ public class SettingsActivity extends Activity {
             }
             return super.dispatchTouchEvent(motionEvent);
         }
-        if (this.mActivePopupDismiss == null && ((this.mCurrentView == 0 || this.mCurrentView == VIEW_TWEAKS_WEBUI) && this.mFloatingBottomBar != null)) {
+        if (this.mActivePopupDismiss == null && this.mFirstSetupOverlay == null && ((this.mCurrentView == 0 || this.mCurrentView == VIEW_TWEAKS_WEBUI) && this.mFloatingBottomBar != null)) {
             int actionMasked = motionEvent.getActionMasked();
             if (actionMasked == 0) {
                 this.mSwipeDownX = motionEvent.getX();
@@ -6159,6 +6189,7 @@ public class SettingsActivity extends Activity {
             linearLayout2.addView(createDivider());
             linearLayout2.addView(this.mAudioEntryRow);
         }
+        dev.openklimt.lockscreen.LockscreenSettingsHelper.addFunSection(this, linearLayout);
         TextView textView3 = new TextView(this);
         textView3.setText(AppStrings.t(this, "Misc"));
         textView3.setTextSize(2, 13.0f);
@@ -6230,61 +6261,86 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, z ? "Gallery AI Retouch fix enabled" : "Gallery AI Retouch fix disabled"), 0).show();
             }
         });
-        final LinearLayout keepFilterRow = new LinearLayout(this);
-        keepFilterRow.setOrientation(0);
-        keepFilterRow.setGravity(16);
-        keepFilterRow.setBackground(createGroupedRowBackground());
-        keepFilterRow.setPadding(dp(20.0f), dp(18.0f), dp(20.0f), dp(18.0f));
-        keepFilterRow.setClickable(true);
-        keepFilterRow.setFocusable(true);
-        attachPressScaleAnimation(keepFilterRow);
-        linearLayout3.addView(keepFilterRow);
+        boolean fpsMaxBlocked = !this.mIsKlimtDevice;
+        final LinearLayout unlock144Row = new LinearLayout(this);
+        unlock144Row.setOrientation(0);
+        unlock144Row.setGravity(16);
+        unlock144Row.setBackground(createGroupedRowBackground());
+        unlock144Row.setPadding(dp(20.0f), dp(18.0f), dp(20.0f), dp(18.0f));
+        unlock144Row.setClickable(!fpsMaxBlocked);
+        unlock144Row.setFocusable(!fpsMaxBlocked);
+        unlock144Row.setEnabled(!fpsMaxBlocked);
+        if (fpsMaxBlocked) {
+            unlock144Row.setAlpha(0.42f);
+            unlock144Row.setTag(2131427413, Boolean.TRUE);
+        } else {
+            attachPressScaleAnimation(unlock144Row);
+        }
+        linearLayout3.addView(unlock144Row);
         linearLayout3.addView(createDivider());
-        LinearLayout keepFilterTextCol = new LinearLayout(this);
-        keepFilterTextCol.setOrientation(1);
-        LinearLayout.LayoutParams keepFilterTextLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
-        keepFilterTextLp.rightMargin = dp(16.0f);
-        keepFilterRow.addView(keepFilterTextCol, keepFilterTextLp);
-        TextView keepFilterTitle = new TextView(this);
-        keepFilterTitle.setText(AppStrings.t(this, "Keep gallery filter"));
-        keepFilterTitle.setTextSize(2, 16.5f);
-        keepFilterTitle.setTypeface(Typeface.create("sans-serif-medium", 0));
-        keepFilterTitle.setTextColor(COLOR_TEXT_PRIMARY);
-        keepFilterTextCol.addView(keepFilterTitle);
-        TextView keepFilterSub = new TextView(this);
-        keepFilterSub.setText(AppStrings.t(this, "Keeps selected Photos tab filter (e.g. hide user albums) after reopening Gallery"));
-        keepFilterSub.setTextSize(2, 13.0f);
-        keepFilterSub.setTextColor(COLOR_TEXT_SECONDARY);
-        keepFilterSub.setLineSpacing(dp(2.0f), 1.15f);
-        LinearLayout.LayoutParams keepFilterSubLp = new LinearLayout.LayoutParams(-1, -2);
-        keepFilterSubLp.topMargin = dp(4.0f);
-        keepFilterTextCol.addView(keepFilterSub, keepFilterSubLp);
-        final MiuixSwitch keepFilterSwitch = new MiuixSwitch(this, modulePrefs.getBoolean(KEY_KEEP_GALLERY_FILTER, false));
-        keepFilterRow.addView(keepFilterSwitch);
-        keepFilterRow.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (!SettingsActivity.this.mHasLspAccess) {
-                    SettingsActivity.this.playInvalidShakeAnimation(keepFilterRow);
-                    Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "LSPosed access required"), 0).show();
-                    return;
-                }
-                boolean enabled = !keepFilterSwitch.isChecked();
-                keepFilterSwitch.setChecked(enabled, true);
-                modulePrefs.edit().putBoolean(SettingsActivity.KEY_KEEP_GALLERY_FILTER, enabled).commit();
-                SettingsActivity.this.fixPermissions();
-                new Thread(new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            new ProcessBuilder("su", "-c", "am force-stop com.coloros.gallery3d").start().waitFor();
-                        } catch (Throwable th) {
-                        }
+        LinearLayout unlock144TextCol = new LinearLayout(this);
+        unlock144TextCol.setOrientation(1);
+        LinearLayout.LayoutParams unlock144TextLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        unlock144TextLp.rightMargin = dp(16.0f);
+        unlock144Row.addView(unlock144TextCol, unlock144TextLp);
+        TextView unlock144Title = new TextView(this);
+        unlock144Title.setText(AppStrings.t(this, "FPS Max unlock"));
+        unlock144Title.setTextSize(2, 16.5f);
+        unlock144Title.setTypeface(Typeface.create("sans-serif-medium", 0));
+        unlock144Title.setTextColor(COLOR_TEXT_PRIMARY);
+        unlock144TextCol.addView(unlock144Title);
+        TextView unlock144Sub = new TextView(this);
+        unlock144Sub.setText(AppStrings.t(this, "Unlocks 144 Hz choice when high refresh rate is set. Requires a reboot if you haven't rebooted at least once since installing the app."));
+        unlock144Sub.setTextSize(2, 13.0f);
+        unlock144Sub.setTextColor(COLOR_TEXT_SECONDARY);
+        unlock144Sub.setLineSpacing(dp(2.0f), 1.15f);
+        LinearLayout.LayoutParams unlock144SubLp = new LinearLayout.LayoutParams(-1, -2);
+        unlock144SubLp.topMargin = dp(4.0f);
+        unlock144TextCol.addView(unlock144Sub, unlock144SubLp);
+        if (fpsMaxBlocked) {
+            TextView fpsMaxWarn = new TextView(this);
+            fpsMaxWarn.setText(strT);
+            fpsMaxWarn.setTextSize(2, 12.0f);
+            fpsMaxWarn.setTextColor(COLOR_TEXT_WARNING);
+            LinearLayout.LayoutParams fpsMaxWarnLp = new LinearLayout.LayoutParams(-1, -2);
+            fpsMaxWarnLp.topMargin = dp(4.0f);
+            unlock144TextCol.addView(fpsMaxWarn, fpsMaxWarnLp);
+        }
+        final MiuixSwitch unlock144Switch = new MiuixSwitch(this, !fpsMaxBlocked && modulePrefs.getBoolean(dev.openklimt.settings.RefreshRate144Hook.KEY_UNLOCK_144HZ, false));
+        unlock144Switch.setEnabled(!fpsMaxBlocked);
+        unlock144Switch.setClickable(!fpsMaxBlocked);
+        unlock144Row.addView(unlock144Switch);
+        if (!fpsMaxBlocked) {
+            unlock144Row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    if (!SettingsActivity.this.mHasLspAccess) {
+                        SettingsActivity.this.playInvalidShakeAnimation(unlock144Row);
+                        Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, "LSPosed access required"), 0).show();
+                        return;
                     }
-                }).start();
-                Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, enabled ? "Keep gallery filter enabled" : "Keep gallery filter disabled"), 0).show();
-            }
-        });
+                    boolean enabled = !unlock144Switch.isChecked();
+                    unlock144Switch.setChecked(enabled, true);
+                    modulePrefs.edit().putBoolean(dev.openklimt.settings.RefreshRate144Hook.KEY_UNLOCK_144HZ, enabled).commit();
+                    SettingsActivity.this.fixPermissions();
+                    final boolean finalEnabled = enabled;
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                new ProcessBuilder("su", "-c",
+                                        "settings put global " + dev.openklimt.settings.RefreshRate144Hook.GLOBAL_KEY_UNLOCK_144HZ
+                                                + " " + (finalEnabled ? "1" : "0")
+                                                + " && am force-stop com.android.settings")
+                                        .start().waitFor();
+                            } catch (Throwable th) {
+                            }
+                        }
+                    }).start();
+                    Toast.makeText(SettingsActivity.this, AppStrings.t(SettingsActivity.this, enabled ? "FPS Max unlock enabled" : "FPS Max unlock disabled"), 0).show();
+                }
+            });
+        }
         boolean z = !this.mIsKlimtDevice;
         LinearLayout linearLayout6 = new LinearLayout(this);
         linearLayout6.setOrientation(0);
@@ -8499,16 +8555,16 @@ public class SettingsActivity extends Activity {
         layoutParams.gravity = 1;
         layoutParams.topMargin = dp(20.0f);
         linearLayout.addView(imageView, layoutParams);
-        String str3 = "5.0.3";
+        String str3 = "5.0.5";
         long longVersionCode = 10;
         try {
             PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-            str3 = packageInfo.versionName != null ? packageInfo.versionName : "5.0.3";
+            str3 = packageInfo.versionName != null ? packageInfo.versionName : "5.0.5";
             longVersionCode = Build.VERSION.SDK_INT >= 28 ? packageInfo.getLongVersionCode() : packageInfo.versionCode;
         } catch (Throwable th) {
         }
         TextView textView = new TextView(this);
-        textView.setText("v" + str3 + " (Build " + longVersionCode + " | 23.12.2026)");
+        textView.setText("v" + str3 + " (Build " + longVersionCode + " | 28.12.2026)");
         textView.setTextSize(2, 13.0f);
         textView.setTextColor(COLOR_TEXT_SECONDARY);
         textView.setGravity(17);
@@ -9751,7 +9807,7 @@ public class SettingsActivity extends Activity {
             content.setElevation(dp(30.0f));
         }
 
-        String currentVerName = "5.0.3";
+        String currentVerName = "5.0.5";
         long currentVerCode = 10;
         try {
             PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);

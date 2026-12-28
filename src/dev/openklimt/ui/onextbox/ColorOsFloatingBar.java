@@ -35,6 +35,9 @@ public class ColorOsFloatingBar extends FrameLayout {
     private float mDownRawY;
     private float mDownX;
     private float mDownY;
+    private float mLastRawX;
+    private float mLastRawY;
+    private float mPullStartRawY;
     private boolean mIsDragging;
     private boolean mIsVerticalPull;
     private OnTabSelectedListener mListener;
@@ -473,6 +476,9 @@ public class ColorOsFloatingBar extends FrameLayout {
                 this.mDownY = y;
                 this.mDownRawX = rawX;
                 this.mDownRawY = rawY;
+                this.mLastRawX = rawX;
+                this.mLastRawY = rawY;
+                this.mPullStartRawY = rawY;
                 this.mIsDragging = false;
                 this.mIsVerticalPull = false;
                 this.mPullUpSearchArmed = false;
@@ -498,7 +504,7 @@ public class ColorOsFloatingBar extends FrameLayout {
                 }
                 this.mBackgroundView.onTouchUp();
                 if (motionEvent.getActionMasked() == 1 && this.mPullUpSearchArmed && this.mPullUpSearchListener != null) {
-                    float fMax2 = Math.max(dpF(68.0f), this.mDownRawY - rawY);
+                    float fMax2 = Math.max(dpF(68.0f), this.mPullStartRawY - rawY);
                     float width = getWidth();
                     float height = getHeight();
                     float left = (0.5f * width) + getLeft() + getTranslationX();
@@ -512,7 +518,7 @@ public class ColorOsFloatingBar extends FrameLayout {
                     this.mPullUpSearchListener.onPullUpRip(fMax2, left, translationY, width * getScaleX(), height * getScaleY());
                     return true;
                 }
-                if (this.mIsVerticalPull && this.mPullUpSearchListener != null) {
+                if (this.mPullUpSearchListener != null) {
                     this.mPullUpSearchListener.onPullUpCancel();
                 }
                 int width2 = getWidth();
@@ -541,31 +547,50 @@ public class ColorOsFloatingBar extends FrameLayout {
                 this.mBackgroundView.onTouchMove(x, y);
                 float f2 = rawX - this.mDownRawX;
                 float f3 = rawY - this.mDownRawY;
+                float stepDx = rawX - this.mLastRawX;
+                float stepDy = rawY - this.mLastRawY;
+                this.mLastRawX = rawX;
+                this.mLastRawY = rawY;
                 if (!this.mIsDragging && (Math.abs(f2) > dpF(4.0f) || Math.abs(f3) > dpF(4.0f))) {
                     this.mIsDragging = true;
                     if (this.mSpringAnimator != null) {
                         this.mSpringAnimator.cancel();
                     }
                 }
-                boolean z = this.mIsVerticalPull;
-                if (this.mPullUpEnabled && this.mPullUpSearchListener != null && f3 < (-dpF(12.0f)) && Math.abs(f3) > Math.abs(f2) * 1.15f) {
-                    this.mIsVerticalPull = true;
-                    boolean z2 = this.mPullUpSearchArmed;
-                    this.mPullUpSearchArmed = (-f3) >= dpF(68.0f);
-                    if (!z2 && this.mPullUpSearchArmed && SettingsActivity.sAppHaptics) {
-                        performHapticFeedback(4);
+                if (!this.mIsVerticalPull) {
+                    if (this.mPullUpEnabled && this.mPullUpSearchListener != null) {
+                        boolean pureUp = f3 < (-dpF(12.0f)) && Math.abs(f3) > Math.abs(f2) * 1.15f;
+                        boolean slideThenUp = (this.mPullStartRawY - rawY) > dpF(16.0f) && stepDy < 0.0f && Math.abs(stepDy) >= Math.abs(stepDx) * 0.85f;
+                        if (pureUp || slideThenUp) {
+                            this.mIsVerticalPull = true;
+                            this.mPullStartRawY = rawY + dpF(12.0f);
+                            this.mPullUpSearchArmed = false;
+                        } else if (rawY > this.mPullStartRawY || (Math.abs(stepDx) > Math.abs(stepDy) * 1.35f && Math.abs(stepDx) > dpF(2.0f) && (this.mPullStartRawY - rawY) < dpF(14.0f))) {
+                            this.mPullStartRawY = rawY;
+                        }
                     }
-                } else if (Math.abs(f2) > Math.abs(f3) * 1.25f && Math.abs(f2) > dpF(10.0f)) {
-                    if (z && this.mPullUpSearchListener != null) {
-                        this.mPullUpSearchListener.onPullUpCancel();
+                } else {
+                    float activePull = this.mPullStartRawY - rawY;
+                    if (activePull <= dpF(4.0f)) {
+                        if (this.mPullUpSearchListener != null) {
+                            this.mPullUpSearchListener.onPullUpCancel();
+                        }
+                        this.mIsVerticalPull = false;
+                        this.mPullUpSearchArmed = false;
+                        this.mPullStartRawY = rawY;
+                    } else {
+                        boolean wasArmed = this.mPullUpSearchArmed;
+                        this.mPullUpSearchArmed = activePull >= dpF(68.0f);
+                        if (!wasArmed && this.mPullUpSearchArmed && SettingsActivity.sAppHaptics) {
+                            performHapticFeedback(4);
+                        }
                     }
-                    this.mIsVerticalPull = false;
-                    this.mPullUpSearchArmed = false;
                 }
                 float fW = W(f2, 0.05f, dpF(28.0f));
-                float fW2 = W(f3, 0.05f, dpF(28.0f));
-                if (this.mIsVerticalPull && f3 < 0.0f) {
-                    fW2 -= Math.min(dpF(18.0f), ((-f3) - dpF(12.0f)) * 0.16f);
+                float fW2 = W(this.mIsVerticalPull ? -(this.mPullStartRawY - rawY) : f3, 0.05f, dpF(28.0f));
+                if (this.mIsVerticalPull) {
+                    float pullDelta = Math.max(0.0f, this.mPullStartRawY - rawY);
+                    fW2 -= Math.min(dpF(18.0f), Math.max(0.0f, pullDelta - dpF(12.0f)) * 0.16f);
                 }
                 float width3 = getWidth();
                 float height2 = getHeight();
@@ -596,7 +621,7 @@ public class ColorOsFloatingBar extends FrameLayout {
                 setScaleX(f);
                 setScaleY(fExp);
                 if (this.mIsVerticalPull && this.mPullUpSearchListener != null) {
-                    float f6 = -f3;
+                    float f6 = Math.max(dpF(12.0f), this.mPullStartRawY - rawY);
                     float left2 = (0.5f * width3) + getLeft() + getTranslationX();
                     float translationY2 = getTranslationY() + getTop();
                     if (f6 >= dpF(108.0f)) {
@@ -663,6 +688,9 @@ public class ColorOsFloatingBar extends FrameLayout {
                 ColorOsFloatingBar.this.setTranslationY(0.0f);
                 ColorOsFloatingBar.this.setScaleX(1.0f);
                 ColorOsFloatingBar.this.setScaleY(1.0f);
+                if (!ColorOsFloatingBar.this.mPullUpRipped) {
+                    ColorOsFloatingBar.this.setTabsStretch(1.0f, 1.0f, 0.0f);
+                }
             }
         });
         this.mStretchSnapAnimator.start();

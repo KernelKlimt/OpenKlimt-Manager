@@ -1554,11 +1554,20 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             }
             try {
                 BetterGlobalSearchHook.handleLoadPackage(loadPackageParam);
-                return;
             } catch (Throwable th6) {
                 XposedBridge.log("[OpenKlimt] BetterGlobalSearchHook error: " + th6);
-                return;
             }
+            try {
+                dev.openklimt.lockscreen.LockscreenClockHook.handleLoadPackage(loadPackageParam);
+            } catch (Throwable th67) {
+                XposedBridge.log("[OpenKlimt] LockscreenClockHook error: " + th67);
+            }
+            try {
+                dev.openklimt.display.NaturalColorModeHook.handleLoadPackage(loadPackageParam);
+            } catch (Throwable th68) {
+                XposedBridge.log("[OpenKlimt] NaturalColorModeHook error: " + th68);
+            }
+            return;
         }
         if ("android".equals(loadPackageParam.packageName)) {
             installHdrBrightnessFixHooks(loadPackageParam.classLoader);
@@ -4420,6 +4429,21 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
             SettingsSearchHighlightHook.handleLoadPackage(loadPackageParam);
         } catch (Throwable th66) {
             XposedBridge.log("[OpenKlimt] SettingsSearchHighlightHook delegation error for " + loadPackageParam.packageName + ": " + th66);
+        }
+        try {
+            dev.openklimt.lockscreen.LockscreenClockHook.handleLoadPackage(loadPackageParam);
+        } catch (Throwable th67) {
+            XposedBridge.log("[OpenKlimt] LockscreenClockHook delegation error for " + loadPackageParam.packageName + ": " + th67);
+        }
+        try {
+            dev.openklimt.settings.RefreshRate144Hook.handleLoadPackage(loadPackageParam);
+        } catch (Throwable th68) {
+            XposedBridge.log("[OpenKlimt] RefreshRate144Hook delegation error for " + loadPackageParam.packageName + ": " + th68);
+        }
+        try {
+            dev.openklimt.display.NaturalColorModeHook.handleLoadPackage(loadPackageParam);
+        } catch (Throwable th69) {
+            XposedBridge.log("[OpenKlimt] NaturalColorModeHook delegation error for " + loadPackageParam.packageName + ": " + th69);
         }
     }
 }
