@@ -74,6 +74,8 @@ public class LockscreenClockHook {
     private static ValueAnimator sLockVhscAnimator = null;
     private static volatile Object sActiveVhscHelper = null;
     private static volatile SurfaceControl sActiveVhscSc = null;
+    private static volatile float sCurrentVhscOffsetY = 0f;
+    private static volatile float sBaseVhscTranslationY = 0f;
 
     // ColorOS uiState: 1 = UNLOCK (Home), 2 = KEYGUARD (Lockscreen), 3 = WORKSHOP_AOD
     private static boolean shouldApplyOffsetForState(int uiState) {
@@ -606,6 +608,8 @@ public class LockscreenClockHook {
                 }
                 sActiveVhscHelper = helper;
                 sActiveVhscSc = sc;
+                sBaseVhscTranslationY = 0f;
+                sCurrentVhscOffsetY = 0f;
                 Context ctx = null;
                 try {
                     ctx = (Context) XposedHelpers.getObjectField(helper, "context");
@@ -636,7 +640,9 @@ public class LockscreenClockHook {
                                             return;
                                         }
                                         float val = ((Float) animation.getAnimatedValue()).floatValue();
-                                        XposedHelpers.setFloatField(helper, "lastLauncherVHSCTranslationY", val);
+                                        sCurrentVhscOffsetY = val;
+                                        XposedHelpers.setFloatField(helper, "lastLauncherVHSCTranslationY",
+                                                sBaseVhscTranslationY + val);
                                         XposedHelpers.callMethod(helper, "applyLauncherVHSCTransform");
                                     } catch (Throwable ignored) {
                                         animation.cancel();
@@ -663,6 +669,8 @@ public class LockscreenClockHook {
                 cancelLockVhscAnimator();
                 sActiveVhscHelper = null;
                 sActiveVhscSc = null;
+                sBaseVhscTranslationY = 0f;
+                sCurrentVhscOffsetY = 0f;
                 try {
                     Context ctx = (Context) XposedHelpers.getObjectField(param.thisObject, "context");
                     sendLauncherOffset(ctx, 0f);
@@ -697,9 +705,10 @@ public class LockscreenClockHook {
                     } catch (Throwable ignored) {
                     }
                     sendLauncherOffset(ctx, 0f);
-                    float startVal = XposedHelpers.getFloatField(helper, "lastLauncherVHSCTranslationY");
+                    float startVal = sCurrentVhscOffsetY;
                     if (Math.abs(startVal) < 0.5f) {
-                        XposedHelpers.setFloatField(helper, "lastLauncherVHSCTranslationY", 0f);
+                        sCurrentVhscOffsetY = 0f;
+                        XposedHelpers.setFloatField(helper, "lastLauncherVHSCTranslationY", sBaseVhscTranslationY);
                         XposedHelpers.callMethod(helper, "applyLauncherVHSCTransform");
                         return;
                     }
@@ -716,7 +725,9 @@ public class LockscreenClockHook {
                                     return;
                                 }
                                 float val = ((Float) animation.getAnimatedValue()).floatValue();
-                                XposedHelpers.setFloatField(helper, "lastLauncherVHSCTranslationY", val);
+                                sCurrentVhscOffsetY = val;
+                                XposedHelpers.setFloatField(helper, "lastLauncherVHSCTranslationY",
+                                        sBaseVhscTranslationY + val);
                                 XposedHelpers.callMethod(helper, "applyLauncherVHSCTransform");
                             } catch (Throwable ignored) {
                                 animation.cancel();
@@ -754,7 +765,17 @@ public class LockscreenClockHook {
                 }
             }
         });
-        XposedBridge.log("[OpenKlimtLockscreen] Hooked OneShotAnimController for unsettled AOD unlock sync");
+        XposedBridge.hookAllMethods(animCls, "scaleLauncherVHSC", new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                if (param.args != null && param.args.length >= 4 && param.args[3] instanceof Float) {
+                    float origY = ((Float) param.args[3]).floatValue();
+                    sBaseVhscTranslationY = origY;
+                    param.args[3] = Float.valueOf(origY + sCurrentVhscOffsetY);
+                }
+            }
+        });
+        XposedBridge.log("[OpenKlimtLockscreen] Hooked OneShotAnimController for unsettled & fullscreen AOD sync");
     }
 
     private static void sendLauncherOffset(Context ctx, float offsetPx) {

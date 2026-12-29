@@ -5,8 +5,8 @@ HOME = os.environ["HOME"]
 ANDROID_JAR = f"{HOME}/usr/share/java/android.jar"
 API_JAR = os.path.join(ROOT, "libs", "api-82.jar")
 KEYSTORE = f"{HOME}/debug.keystore"
-OUT_APK = "/storage/emulated/0/OpenKlimt/Apks/OpenKlimt_5.0.5.apk"
-OUT_IDSIG = "/storage/emulated/0/OpenKlimt/OpenKlimt_5.0.5.apk.idsig"
+OUT_APK = "/storage/emulated/0/OpenKlimt/Apks/OpenKlimt_5.0.6.apk"
+OUT_IDSIG = "/storage/emulated/0/OpenKlimt/OpenKlimt_5.0.6.apk.idsig"
 
 BUILD = os.path.join(ROOT, "build")
 GEN = os.path.join(BUILD, "gen")
